@@ -9,7 +9,7 @@ authors:
   - family-names: "Wu"
     given-names: "Peiwei"
     orcid: "https://orcid.org/0009-0008-3096-1669"
-version: "1.0.0"
+version: "2.0.0"
 date-released: "2026-12-24"
 license: "CC-BY-4.0"
 keywords:
@@ -19,6 +19,9 @@ keywords:
   - randomized query complexity
   - Gaussian slabs
   - angular packing
+  - affine line sections
+  - isotropic position
+  - moment matching
 preferred-citation:
   type: unpublished
   title: "Nearly Cubic Membership-Query Lower Bounds for Convex-Body Volume Estimation"

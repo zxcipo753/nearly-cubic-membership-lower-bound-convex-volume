@@ -2,64 +2,61 @@
 
 Qian Peng and Peiwei Wu · December 24, 2026
 
-[Read the paper](main.pdf) · [LaTeX source](main.tex) · [Finite diagnostic checks](verify.py)
+[Manuscript](main.pdf) · [LaTeX source](main.tex) · [Finite checks](verify.py) · [CC BY 4.0](LICENSE)
 
-Knowing the center and an accurate covariance approximation lets a volume algorithm skip rounding. We show that the remaining problem still requires nearly cubic query complexity at constant accuracy. One collection of Gaussian slabs limits the number of separated directions an adaptive algorithm can reach. A second, independent Poisson collection changes the volume while limiting the information exposed by all queries in each angular neighborhood.
+How many queries does volume estimation require when the center and covariance are already known? The dimension and accuracy powers in the nearly cubic upper bound remain necessary. The same lower bound holds when a single call returns the entire intersection with an arbitrary affine line, including both endpoints.
 
-## Theorem 1. Relative volume
+Write $L=\log n$. The algorithms are classical and randomized, with unrestricted computation and fully adaptive queries. They know concentric bounding balls and must succeed with probability at least $2/3$ on each input. Costs are worst-case expected query counts. For volume estimation fix $B>0$ and let $n^{-B}\le\varepsilon\le1/2$.
 
-Let $L=\log n$ with natural logarithms, and let $B_n$ be the closed Euclidean unit ball. Fix $B>0$. For all sufficiently large $n$ and each $n^{-B}\le\varepsilon\le 1/2$, consider centrally symmetric convex bodies $K=-K$ in $\mathbb R^n$ with known center $0$ and supplied bounds
+## Volume and angular packing
 
-$$
-\frac{L^8}{4\sqrt n}B_n\subseteq K\subseteq B_n,\qquad
-\left\|n\,\operatorname{Cov}(\operatorname{Unif}(K))-I_n\right\|_{\mathrm{op}}\le\frac{10}{n}.
-$$
-
-Every randomized classical algorithm that returns an estimate in $[(1-\varepsilon)|K|,(1+\varepsilon)|K|]$ with probability at least $2/3$ on each such input requires
+**Theorem 1.** Relative volume estimation by membership or exact line sections requires
 
 $$
-\sup_K \mathbb E_K T\ \ge\ c_B\,\frac{n^3}{\varepsilon^2 L^{250}}
+\Omega_B\left(\frac{n^3}{\varepsilon^2 L^{20}}\right).
 $$
 
-for a constant $c_B>0$. Here $T$ counts exact membership queries, which may be fully adaptive, with unrestricted computation and measurable rules. The same bound holds for polytopes with no facet budget. At fixed accuracy it excludes every fixed power saving on $n^3$ and leaves logarithmic savings open.
+The inputs can be centrally symmetric polytopes with known center zero, $(L^{3/2}/(4\sqrt n)) B_n\subseteq K\subseteq B_n$ and $\lVert n\operatorname{Cov}(\operatorname{Unif}(K))-I_n\rVert_{\mathrm{op}}\le 10/n$. Here $B_n$ is the Euclidean unit ball.
 
-## Theorem 2. Adaptive angular packing
+**Theorem 2.** For $a=L^{3/2}$, intersect $B_n$ with $N=\lceil n/(100a^2\overline\Phi(a))\rceil$ slabs $|Z_i\cdot x|\le a$ with independent standard Gaussian rows. Here $\overline\Phi$ is the standard normal upper tail. Among points accepted at radii at least $1-1/a^2$, an adaptive strategy reaches at most $O_F(qL^{16}/n^2)$ directions separated by $C_F/L$ with probability at least $1-n^{-10}$. This allows $q\le n^F$ first-failure lists and $q$ exact projections of disclosed rows. For a known product law of the rows, $q$ adaptive chords can be simulated with $O(q)$ such operations in expectation and $O(q+L)$ with probability at least $1-n^{-12}$.
 
-Let $\overline\Phi$ be the standard normal upper tail. Put
+An independent Poisson collection of constraints changes the volume. Observations near a previously reached direction expose little additional information about the intensity. Combining the exposed measure with the packing estimate bounds the relative entropy of the observations.
 
-$$
-a=L^8,\quad \mu=n/L^{22},\quad
-N=\left\lceil\mu/\overline\Phi(a)\right\rceil,\quad
-r_0=1-L^{-17},\quad \omega=L^{-2}.
-$$
+## Isotropy, moments and facets
 
-For independent $Z_i\sim\mathcal N(0,I_n)$ define
+**Theorem 3.** The volume bound holds with constants depending on $B,m$ for centrally symmetric polytopes with covariance exactly $I_n$ after a common public dilation. For any fixed positive integer $m$, all normalized moments of total degree at most $2m$ can be supplied exactly and held identical across the hard inputs. The radius ratio remains $4\sqrt n/L^{3/2}$.
+
+**Theorem 4.** For $1/L\le\theta\le1/100$ there are such isotropic polytopes with at most $n^{C_{B,m}/\theta^4}$ facets and radius ratio $O_{B,m}(\theta\sqrt{n/L})$ requiring
 
 $$
-D=\{x\in B_n: |Z_i\cdot x|\le a\ \text{for all }1\le i\le N\}.
+\Omega_{B,m}\left(\frac{n^{3-5\theta}\theta^{11}}{\varepsilon^2 L^9}\right)
 $$
 
-Fix $F>0$. For sufficiently large $n$ and $1\le q\le n^F$, let any adaptive strategy make at most $q$ queries to $D$. Let $M$ be the largest size of a sublist of accepted queries with norm at least $r_0$ and pairwise Euclidean distances at least $\omega$ between their unit directions. For an absolute $c>0$ and a constant $C_F$,
+queries in either model. For each fixed $\delta>0$ some polynomial facet budget rules out cost $O(n^{3-\delta})$ at constant error. The polynomial can depend on $\delta$. Setting $\theta=1/L$ gives the full volume bound with $\exp(O_{B,m}(L^5))$ facets. The algorithm has oracle access to the polytope and does not receive its inequalities.
+
+## Feasible points and free samples
+
+**Theorem 5.** On a family with $n^{O_m(1)}$ facets, exact isotropy and the common moments, producing feasible points $x_i$ and nonnegative weights $p_i$ summing to one with
 
 $$
-\Pr\left\{M\le C_F\,qL^{224}/n^2\right\}\ge 1-\exp(-cL^2).
+\det\left(\sum_i p_i x_i x_i^\top\right)
+\ \ge\ e^{-c_m n/L}\det\operatorname{Cov}(\operatorname{Unif}(K))
 $$
 
-The strategy may use any seed and auxiliary data jointly independent of the array. The oracle may reject exterior points immediately and, inside the ball, return the index and sign of the first violated slab inequality in a fixed public order. The barrier normals remain hidden.
+requires $\Omega_m(n^3/L^8)$ membership or exact line queries. This includes exact balancing and also holds for covariance about the weighted mean.
 
-The construction uses $\exp(L^{16}/2+O(L))$ slabs. The [companion paper on polynomially many facets](https://doi.org/10.5281/zenodo.25572763) proves a separate bound in that regime.
+**Theorem 6.** Under the promises of Theorem 3, even with $b_s\le n^D$ free independent uniform samples for fixed $D>0$, the volume cost in either model is at least a constant depending only on $B,D,m$ times
 
-## Build and check
+$$
+\max\left\{\frac{n^2}{\varepsilon^2 L^9},
+\min\left\{\frac{n^3}{\varepsilon^2 L^{20}},
+\frac{n^4}{b_s\varepsilon^4 L^{18}}\right\}\right\}.
+$$
 
-Run these commands from the directory containing the source with Tectonic and Python 3 installed.
+The last fraction is infinite at $b_s=0$. The full bound persists through $nL^2/\varepsilon^2$ samples.
 
-~~~sh
-tectonic main.tex
-python3 -I -B -W error verify.py
-~~~
+## Partial observations of supporting normals
 
-Tectonic produces [main.pdf](main.pdf). The script uses only the Python standard library. It checks finite Hermite identities, discrete decision trees, numerical radial and Poisson calculations, and angular inclusions. Appendix A describes the exact and numerical checks. Both asymptotic theorems are proved analytically.
+**Theorem 7.** At each endpoint of an exact line section, give the length of the lexicographically selected supporting normal with offset one and up to $k$ adaptively chosen scalar projections. For $0\le k\le n$ and $n^{-B}\le u\le1/2$, volume estimation to relative error $u$ requires $\Omega_{B,m}(n^3/(u^2 L^{20}(k+1)))$ calls even with the promises of Theorem 3. On general polytopes with polynomial radius ratio, rounding with centering and relative spectral approximation of the uncentered second moment each require $\Omega_B(n^3/(u^2 L(k+L)))$ calls. The paper also gives lower bounds when the number of projections varies between calls.
 
-## License
-
-[Creative Commons Attribution 4.0 International](LICENSE).
+The [companion paper](https://doi.org/10.5281/zenodo.25572763) gives a separate $n^{5/2}$ dimension bound on polynomial-facet polytopes using two shifted Gaussian blocks.

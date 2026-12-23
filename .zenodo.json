@@ -2,21 +2,23 @@
   "title": "Nearly Cubic Membership-Query Lower Bounds for Convex-Body Volume Estimation",
   "upload_type": "publication",
   "publication_type": "preprint",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "publication_date": "2026-12-24",
   "access_right": "open",
   "license": "CC-BY-4.0",
   "creators": [
     {
       "name": "Peng, Qian",
-      "orcid": "0009-0009-2486-2485"
+      "orcid": "0009-0009-2486-2485",
+      "affiliations": []
     },
     {
       "name": "Wu, Peiwei",
-      "orcid": "0009-0008-3096-1669"
+      "orcid": "0009-0008-3096-1669",
+      "affiliations": []
     }
   ],
-  "description": "<p>For every fixed B &gt; 0 and n<sup>−B</sup> ≤ ε ≤ 1/2, estimating the volume of an n-dimensional convex body to relative error ε with probability at least 2/3 requires Ω<sub>B</sub>(n<sup>3</sup> / (ε<sup>2</sup> (log n)<sup>250</sup>)) classical membership queries in worst-case expectation. The bound allows arbitrary adaptation and unrestricted computation. It holds for centrally symmetric bodies with known center zero, supplied radii of ratio 4√n / (log n)<sup>8</sup>, and covariance within relative operator error 10/n of the identity divided by n. The bodies may be polytopes with no restriction on the number of facets.</p><p>For a random intersection of Gaussian slabs with the unit ball, any strategy using at most q ≤ n<sup>F</sup> queries reaches at most C<sub>F</sub> q (log n)<sup>224</sup> / n<sup>2</sup> pairwise separated directions in the outer shell with probability at least 1 − exp(−c (log n)<sup>2</sup>). The shell has width (log n)<sup>−17</sup> and the angular separation is Euclidean distance (log n)<sup>−2</sup> between unit directions. An independent Poisson collection of convex constraints separates two volume distributions while limiting the relative entropy of the adaptive observations within each angular neighborhood.</p>",
+  "description": "<p>Write L = log n. Fix B &gt; 0 and n<sup>−B</sup> ≤ ε ≤ 1/2. Estimating the volume of an n-dimensional convex body to relative error ε with success probability at least 2/3 requires Ω<sub>B</sub>(n<sup>3</sup> / (ε<sup>2</sup> L<sup>20</sup>)) randomized classical queries in worst-case expectation. Each call may test membership or return the entire section along an arbitrary affine line. The lower bound holds for centrally symmetric polytopes with known center, supplied radii of ratio 4√n / L<sup>3/2</sup> and covariance within relative operator error 10/n of the identity divided by n.</p><p>For a random intersection of Gaussian slabs with the unit ball, q ≤ n<sup>F</sup> adaptive first-failure lists and q scalar projections of disclosed rows reach at most O<sub>F</sub>(q L<sup>16</sup> / n<sup>2</sup>) directions separated by C<sub>F</sub>/L at radii at least 1 − L<sup>−3</sup>, with probability at least 1 − n<sup>−10</sup>. For known independent row laws, q adaptive exact chords can be simulated using O(q) such operations in expectation and O(q + L) with probability at least 1 − n<sup>−12</sup>. An independent collection of Poisson cuts changes volume while limiting the information exposed near each direction.</p><p>For any fixed positive integer m, the volume lower bound persists with constants depending on B and m under exact isotropy and identical supplied normalized moments through degree 2m. A common public dilation gives covariance equal to the identity. For 1/L ≤ θ ≤ 1/100, isotropic polytopes with these moments and at most n<sup>O<sub>B,m</sub>(θ<sup>−4</sup>)</sup> facets require Ω<sub>B,m</sub>(n<sup>3−5θ</sup> θ<sup>11</sup> / (ε<sup>2</sup> L<sup>9</sup>)) queries in either model. For each fixed power saving at constant error some fixed polynomial facet budget rules it out. At θ = 1/L the full rate holds with exp(O<sub>B,m</sub>(L<sup>5</sup>)) facets.</p><p>For a fixed polynomial facet budget depending on m, exact isotropy and the common moments, exhibiting feasible points with nonnegative weights summing to one and second-moment determinant at least exp(−c<sub>m</sub> n/L) times the true covariance determinant requires Ω<sub>m</sub>(n<sup>3</sup> / L<sup>8</sup>) membership or exact line queries. This includes exact balancing.</p><p>On isotropic polytopes with the common moments, b ≤ n<sup>D</sup> free independent uniform samples for fixed D &gt; 0 leave a volume lower bound of Ω<sub>B,D,m</sub>(max{n<sup>2</sup>/(ε<sup>2</sup>L<sup>9</sup>), min{n<sup>3</sup>/(ε<sup>2</sup>L<sup>20</sup>), n<sup>4</sup>/(b ε<sup>4</sup>L<sup>18</sup>)}}) in both models, interpreting division by zero as infinity. The full rate persists through nL<sup>2</sup>/ε<sup>2</sup> samples.</p><p>At each endpoint of an exact line section, allow the length and k adaptive scalar projections of the lexicographically selected supporting normal with offset one. For 0 ≤ k ≤ n and n<sup>−B</sup> ≤ u ≤ 1/2, relative volume error u requires Ω<sub>B,m</sub>(n<sup>3</sup> / (u<sup>2</sup> L<sup>20</sup> (k+1))) calls even under exact isotropy and the common moment promise. On general polytopes with polynomial radius ratio, rounding with centering and relative spectral estimation of the uncentered second moment each require Ω<sub>B</sub>(n<sup>3</sup> / (u<sup>2</sup> L (k+L))) calls at tolerance u.</p>",
   "keywords": [
     "convex geometry",
     "volume estimation",
@@ -24,6 +26,9 @@
     "randomized query complexity",
     "Gaussian slabs",
     "angular packing",
+    "affine line sections",
+    "isotropic position",
+    "moment matching",
     "Poisson processes"
   ]
 }
