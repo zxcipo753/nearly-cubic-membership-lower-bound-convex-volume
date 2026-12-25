@@ -150,6 +150,50 @@ def check_cap_hermite():
           % (inner_products, count, prices, order_zero))
 
 
+def check_frequency_and_depth():
+    """Check formal differentiation and selected scale calculations, without asymptotic claims."""
+    derivatives = 0
+    for x, u, z in product([F(-5, 3), F(0), F(7, 4)], [F(-3, 5), F(1), F(0)],
+                           [F(-2, 7), F(0), F(4, 3)]):
+        # Differentiate the quadratic exponential using its first-order ODE.
+        prev, curr = F(0), F(1)
+        he = [F(1), x]
+        for j in range(1, 17):
+            he.append(x*he[j] - j*he[j-1])
+        for j in range(17):
+            translated = z**j * sum(math.comb(j, k)*(-z*u)**k*he[j-k]
+                                     for k in range(j+1))
+            require(curr == translated, ("frequency derivative", j, x, u, z))
+            prev, curr = curr, z*(x-z*u)*curr - j*z*z*prev
+            derivatives += 1
+
+    # Exact exponents for the closest signed site, charging a full layer of depth.
+    for j in range(1001):
+        require(2*(j+1)-F(max(400, j*j), 8) <= -8, ("remote", j))
+    for L in (100, 237, 1000, 10301):
+        for theta in (F(1, L), F(1, 100)):
+            for U in (1, 7, 300):
+                a2 = U*L/theta**2
+                packing = a2**4*L + a2**3*L**3
+                require(a2*packing == U**5*L**6/theta**10 + U**4*L**7/theta**8,
+                        "facet scaling")
+        # At large L the interior at floor(L/100) costs at most n^(-4).
+        require(1024*(L//100) >= 4*L, "deep layers")
+    # Bound the geometric series of excess exposure using an exact rational majorant.
+    require(sum(F(1, 2)**((512-4)*j) for j in range(25)) < F(1001, 1000),
+            "layer sum")
+    # Each visited higher level has cost at least half its value in accumulated charges.
+    for increments in product((0, 1, 2, 5, 12), repeat=5):
+        cost, visited = 1, set()
+        for inc in increments:
+            if cost >= 2:
+                visited.add(1 << (cost.bit_length()-1))
+            cost += inc
+        require(sum(visited) <= 4*sum(increments), "visited levels")
+    print("Frequency differentiation: %d exact identities. Depth and scale checks passed."
+          % derivatives)
+
+
 def check_cap_transcripts():
     """Independently enumerate arrays and regroup them by modified transcripts."""
     n, q = 3, 5
@@ -894,14 +938,18 @@ def check_free_sites():
             second = sum(a*b*b for a,b in zip(h,delta))
             require(first**2 <= sum(h)*second*(1+1.e-12), "sum of departures")
             require(second <= L*cost*(1+1.e-12), "dyadic charge")
-            # Solve q and sample budget at the crossover of the two terms.
-            eps = 10**rnd.uniform(-6,-.5)
-            n = math.exp(min(L,60))
-            cut = n*L**2/eps**2
-            cap = n**3/(eps**2*L**20)
-            cross = n**4/(cut*eps**4*L**18)
-            close(cross/cap, 1.)
-            close(eps**2*L**9*math.sqrt(cut*cap)/n**2, 1.)
+            # Compare both intersections in log coordinates, with log n = L.
+            le = math.log(10)*rnd.uniform(-6,-.5)
+            ll = math.log(L)
+            first_cut = L + ll - 2*le
+            cap = 3*L - 2*le - 16*ll
+            floor = 2*L - 2*le - 7.5*ll
+            for site_budget, query_budget in ((first_cut, cap), (floor, floor)):
+                cross = 4*L - site_budget - 4*le - 15*ll
+                close(cross - query_budget, 0.)
+                close(2*le + 7.5*ll + (site_budget + query_budget)/2 - 2*L, 0.)
+            if L >= 50:
+                require(first_cut < floor < cap, "ordered sample regimes")
             prices += 1
     print("Free sites: %d lists, %d joint masses, %d pair exponents, "
           "%d transverse bounds, %d cost comparisons" %
@@ -1016,6 +1064,21 @@ def check_projected_normals():
 def check_chord_priors():
     """Exhaustive conditional pivot checks on finite interval product spaces."""
     from itertools import product, combinations_with_replacement
+    # The output interval alone need not leave a product law. At 3/2 a
+    # first failure identifies the short row and leaves a product cell.
+    states = list(product((1, 2), repeat=2))
+    output = [(i, j) for i, j in states if min(i, j) == 1]
+    require(len(output) == 3 and (2, 2) not in output, "coarsened record")
+    require(all(sum(r[t] == 2 for r in output) == 1 for t in (0, 1)),
+            "both marginals give positive probability to 2")
+    for failure in (0, 1, 2):
+        cell = [(i, j) for i, j in states
+                if (0 if i == 1 else 1 if j == 1 else 2) == failure]
+        require(set(cell) == set(product({x for x, _ in cell}, {y for _, y in cell})),
+                "product cell under the internal record")
+    require((1-F(8,64))/32-F(1,1000) > F(1,50), "median success")
+    require(1-1/math.e-1/100-1/8 > 1/50, "endpoint success")
+
     empty = None
     whole = (-10,10)
     intervals = [whole, empty]+[(a,b) for a in (-1,0,1) for b in (-1,0,1) if a <= b]
@@ -1171,6 +1234,7 @@ def check_chord_priors():
 
 if __name__ == "__main__":
     check_cap_hermite()
+    check_frequency_and_depth()
     check_cap_transcripts()
     check_cap_volume()
     check_cap_stronger_oracles()

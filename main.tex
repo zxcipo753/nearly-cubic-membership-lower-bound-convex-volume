@@ -24,7 +24,7 @@
 
 \title{Nearly Cubic Membership-Query Lower Bounds for Convex-Body Volume Estimation}
 \author{Qian Peng\thanks{Corresponding author. \href{mailto:qianpeng@student.unimelb.edu.au}{qianpeng@student.unimelb.edu.au}.} \and Peiwei Wu}
-\date{December 24, 2026}
+\date{December 24, 2026; expanded December 25, 2026}
 
 \makeatletter
 \renewcommand{\@maketitle}{%
@@ -43,30 +43,44 @@
 \maketitle
 
 \begin{abstract}
-How much of the cost of estimating volume remains when the center and covariance are known?
-For fixed \(B>0\) and \(n^{-B}\le\varepsilon\le1/2\), estimating volume to relative error
-\(\varepsilon\) requires \(\Omega_B(n^3/(\varepsilon^2\log^{20}n))\) randomized membership queries
-in worst-case expectation, even if each call returns an exact affine-line section.
-For each fixed integer \(m\ge1\), the bound holds with a constant depending on \(B\) and \(m\)
-for centrally symmetric isotropic polytopes with identical normalized moments supplied exactly
-through degree \(2m\).
-The proof bounds the number of separated directions in which an adaptive strategy can reach a
-thin shell of a random intersection of slabs.
-An independent Poisson process changes volume while revealing little information in each such
-neighborhood.
-We give a tradeoff with the number of facets, a nearly cubic lower bound for realizing a
-prescribed second moment by feasible points, and bounds with free uniform samples or partial
-observations of supporting normals.
+Estimating the volume of an \(n\)-dimensional convex body to relative error
+\(\varepsilon\) requires \(\Omega_B(n^3/(\varepsilon^2\log^{16} n))\)
+randomized membership queries in worst-case expectation, for fixed \(B>0\),
+\(n^{-B}\le\varepsilon\le1/2\) and success probability at least \(2/3\)
+on every input. For bodies with known bounding balls of polynomial radius
+ratio, this matches the upper bound up to logarithmic factors. The lower
+bound holds even if each call returns the exact intersection with an
+arbitrary affine line. For each fixed integer \(m\ge1\) it holds, with a
+constant depending on \(B,m\), for centrally symmetric isotropic polytopes
+whose normalized moments through degree \(2m\) are identical and supplied
+exactly.
+
+The proof separates the cost of reaching the boundary from the information
+gained there. We bound the number of separated directions in which an
+adaptive strategy can reach a given radius in a random intersection of
+Gaussian slabs. Independent Poisson cuts change the volume. Their probability
+of detection decreases with depth faster than the number of accessible
+directions grows. We also give bounds for limited facet counts, feasible
+designs, free uniform samples and partial observations of supporting normals.
 \end{abstract}
 
 \section{Introduction}\label{sec:intro}
 
-A volume algorithm can spend queries finding a useful coordinate system and then spend more
-queries estimating volume in those coordinates. The first task can already require nearly
-cubic cost when it includes centering. Does the second task become easier if the coordinate
-system is given? Even an exact covariance matrix gives little guidance about where to find
-individual feasible points near the boundary. We show that the cost of finding such points
-persists in the scalar volume problem.
+Suppose a volume algorithm is given a centrally symmetric polytope in
+isotropic position. It knows the center and every second moment. It can
+even ask for the two endpoints of any chord in a single call. How many
+calls does it need to estimate one number, the volume?
+
+For membership queries the known upper bound after rounding is
+\(\widetilde O(n^3/\varepsilon^2)\)~\cite{CV,LPST}. Rounding with
+centering can itself require nearly cubic cost~\cite{LPST}, but on the
+inputs above the identity map already solves that task. The earlier
+membership lower bound of Peng and Wu~\cite{PW} for volume scales as
+\(n^{5/2}/\varepsilon\) up to logarithms. We show that both powers in
+the upper bound are necessary even in the chord model. The obstruction
+is geometric. An algorithm can revisit a boundary point as often as it
+likes, yet on our inputs it must reach many different parts of the
+boundary to distinguish two volumes.
 
 \subsection{Volume and exact line sections}
 
@@ -87,7 +101,7 @@ volume results, \(B>0\) is fixed and \(n^{-B}\le\varepsilon\le1/2\).
 \begin{theorem}[Relative volume]\label{thm:A}
 Returning a number in \([(1-\varepsilon)|K|,(1+\varepsilon)|K|]\) requires
 \begin{equation}\label{eq:A1}
-              \Omega_B\!\left(\frac{n^3}{\varepsilon^2 L^{20}}\right)
+              \Omega_B\!\left(\frac{n^3}{\varepsilon^2 L^{16}}\right)
 \end{equation}
 queries for membership and also for exact affine-line sections. This holds already for
 centrally symmetric polytopes with known center zero and the promises
@@ -98,7 +112,7 @@ centrally symmetric polytopes with known center zero and the promises
 \end{theorem}
 
 At constant accuracy this rules out every fixed power saving over cubic query complexity. The
-logarithmic factor leaves open bounds such as \(O(n^3/\log n)\). The results concern query
+logarithmic exponent is not claimed to be sharp. The results concern query
 cost, including calls made by algorithms with arbitrarily expensive computations between
 queries.
 
@@ -147,24 +161,28 @@ the largest number of accepted points of norm at least \(r_0\) whose unit direct
 pairwise Euclidean distances at least \(\omega=C_F/L\). For suitable constants, with
 probability at least \(1-n^{-10}\),
 \begin{equation}\label{eq:A5}
-                   M\le C'_F q L^{16}/n^2 .
+                   M\le C'_F q L^{13}/n^2 .
 \end{equation}
-\item Given any known product law of the rows, \(q\) adaptive exact line sections of the slab
-intersection clipped to a public bounded interval on each line can be simulated using \(O(q)\)
+\pagebreak
+\item Given a known product law of the rows, \(q\) adaptive exact line sections of the slab
+intersection, each clipped to a public closed bounded interval, can be simulated using \(O(q)\)
 lists and projections in expectation and \(O(q+L)\) with probability at least \(1-n^{-12}\).
 The answers are exact almost surely. The cost includes full tests of both endpoints of each
 nonempty section. The simulation works conditionally on auxiliary data whenever the
-conditional law is a known product. Further observations of individual rows between calls
-preserve this product structure.
+conditional law is a known product. The rows remain independent given the
+simulator's full record of random choices and individual row observations,
+including any further single-row measurements between calls. This assertion
+need not hold given only the returned sections.
 \end{enumerate}
 \end{theorem}
 
-The first assertion is proved in \S\S\ref{sec:A}--\ref{sec:B}. The second, proved in
-\S\ref{sec:C.3}, uses the conditional distributions of the endpoints of individual slab
-intervals. Under the Gaussian law, the two assertions bound the packing of chord endpoints by
-\(O_F((q+L)L^{16}/n^2)\) with failure probability \(O(n^{-10})\), by applying the first
-assertion with exponent \(F+2\) and capping the simulation. The packing assertion itself uses
-the specific Gaussian law.
+The proofs are in \S\S\ref{sec:A}--\ref{sec:B} and \S\ref{sec:C.3}, respectively.
+For \(q\) chords of \(D\) under the Gaussian law, retain only endpoints
+of norm at least \(r_0\). Their unit directions have packing number
+\(O_F((q+L)L^{13}/n^2)\) at separation \(C_{F+2}/L\), with failure
+probability \(O(n^{-10})\). Indeed, cap the simulation at \(C(q+L)\)
+operations of each type and apply part 1 with exponent \(F+2\).
+For endpoints deeper inside the ball we use Lemma~\ref{lem:layer}.
 
 \subsection{Exact side information and the number of facets}
 
@@ -195,18 +213,19 @@ Fix an integer \(m\ge1\). Uniformly for \(1/L\le\theta\le1/100\) there are centr
 polytopes with the isotropy and supplied moment guarantees of Theorem~\ref{thm:C}, radius ratio
 \(O_{B,m}(\theta\sqrt{n/L})\), and at most
 \begin{equation}\label{eq:E1}
-                       n^{C_{B,m}/\theta^4}
+                       n^{C_{B,m}/\theta^3}
 \end{equation}
 facets, on which relative volume estimation requires
 \begin{equation}\label{eq:E2}
- \Omega_{B,m}\!\left(\frac{n^{3-5\theta}\theta^{11}}{\varepsilon^2 L^9}\right)
+ \Omega_{B,m}\!\left(
+      \frac{n^{3-\theta}\theta^{10}}{\varepsilon^2 L^6(1+L\theta^2)}\right)
 \end{equation}
 queries in either model. The dimension threshold is uniform in \(\theta,\varepsilon\).
 \end{theorem}
 
 For each \(\delta>0\), some fixed polynomial facet budget rules out \(O(n^{3-\delta})\) cost
 at fixed error. The polynomial may depend on \(\delta\). At \(\theta=1/L\) the full rate
-\eqref{eq:A1} holds with \(\exp(O_{B,m}(L^5))\) facets. In all these statements the
+\eqref{eq:A1} holds with \(\exp(O_{B,m}(L^4))\) facets. In all these statements the
 inequalities defining the polytope are hidden.
 
 \subsection{Feasible designs and free samples}
@@ -219,7 +238,7 @@ do independent samples save when estimating volume?
 For each fixed integer \(m\ge1\) there are \(c_m,C_m>0\) and centrally symmetric isotropic
 polytopes with at most \(n^{C_m}\) facets, supplied radii of ratio \(O_m(\sqrt{n/L})\) and
 identical supplied moments \eqref{eq:D1} for which the following task requires
-\(\Omega_m(n^3/L^8)\) queries in either model. Output a finite list \(x_i\in K\) and weights
+\(\Omega_m(n^3/L^6)\) queries in either model. Output a finite list \(x_i\in K\) and weights
 \(p_i\ge0\), \(\sum_i p_i=1\), satisfying
 \begin{equation}\label{eq:F1}
            S=\sum_i p_i x_i x_i^\top,\qquad
@@ -238,14 +257,14 @@ either model, relative volume estimation requires at least a constant depending 
 \(B,D,m\) times
 \begin{equation}\label{eq:G1}
    \max\left\{
-       \frac{n^2}{\varepsilon^2 L^9},
-       \ \min\left\{\frac{n^3}{\varepsilon^2 L^{20}},
-             \frac{n^4}{b_s\varepsilon^4 L^{18}}\right\}\right\}
+       \frac{n^2}{\varepsilon^2 L^{15/2}},
+       \ \min\left\{\frac{n^3}{\varepsilon^2 L^{16}},
+             \frac{n^4}{b_s\varepsilon^4 L^{15}}\right\}\right\}
 \end{equation}
 queries, with the final fraction interpreted as infinity for \(b_s=0\).
 \end{theorem}
 
-In particular \eqref{eq:A1} persists through \(b_s=nL^2/\varepsilon^2\). The algorithm may
+In particular \eqref{eq:A1} persists through \(b_s=nL/\varepsilon^2\). The algorithm may
 receive the samples before making any queries, which also allows arbitrary interleaving.
 
 \subsection{Partial observations of a normal}
@@ -266,7 +285,7 @@ Let \(n^{-B}\le u\le1/2\) and \(0\le k\le n\). With the preceding oracle and pol
 ratio, the following are lower bounds on the worst-case expected number of calls.
 \begin{enumerate}
 \item Volume to relative error \(u\) requires
-\(\Omega_{B,m}(n^3/(u^2 L^{20}(k+1)))\) calls even with the promises of Theorem~\ref{thm:C}.
+\(\Omega_{B,m}(n^3/(u^2 L^{16}(k+1)))\) calls even with the promises of Theorem~\ref{thm:C}.
 \item For general polytopes let \(m_K,C\) be the mean and covariance of the uniform law and
 \(S=C+m_Km_K^\top\). Each of the following tasks requires \(\Omega_B(n^3/(u^2 L(k+L)))\)
 calls.
@@ -279,9 +298,11 @@ calls.
 \end{theorem}
 
 Thus for \(1\le k\le n\) both parts give a lower bound of \(\widetilde\Omega(n^3/(ku^2))\).
-Section~\ref{sec:H} also treats adaptive allocations of the scalar requests. The second part
-requires either centering or the second moment about the supplied origin. It leaves the
-problem of estimating centered covariance alone open.
+Section~\ref{sec:H} also treats adaptive allocations of the scalar requests.
+In particular, \eqref{eq:G1} holds for the combined cost of calls and
+scalar products when both free samples and normal observations are available. The second part
+requires either centering or the second moment about the supplied origin.
+It gives no lower bound for estimating centered covariance alone.
 
 \subsection{Relation to prior work}
 
@@ -315,20 +336,30 @@ Peng and Wu~\cite[Theorem~2]{PW} prove an \(\Omega(n^3/\log^2 n)\) membership lo
 at constant accuracy. Part~2 of Theorem~\ref{thm:G} tracks the accuracy \(u\) and allows
 exact sections, normal lengths and adaptive projections.
 
-For randomized volume estimation, Rademacher and Vempala~\cite{RV}
-proved a nearly quadratic lower bound at small constant relative error.
+For randomized volume estimation, Rademacher and Vempala~\cite[Theorem~2]{RV}
+proved an \(\Omega(n^2/\log n)\) bound at small constant relative error
+and success \(1-1/n\). Repetition and the median convert success \(2/3\)
+to this guarantee at a cost of \(O(\log n)\) repetitions.
 Vempala~\cite[Corollary~1.3]{Vempala} obtained an
 \(\Omega(n^2/\log^2 n)\) bound for producing a volume interval of ratio
-at most two, using a construction that also gives lower bounds for
-optimization and sampling. For polytopes with polynomially many facets,
+at most two at success \(2/3\), using a construction that also gives lower bounds for
+optimization and sampling. For example, a relative estimate with
+\(\varepsilon\le1/3\) gives such an interval by dividing the estimate
+by \(1+\varepsilon\) and \(1-\varepsilon\) for the two endpoints.
+For polytopes with polynomially many facets,
 Peng and Wu~\cite[Theorem~1]{PW} prove throughout our accuracy range the bound
 \[
  \Omega\!\left(\frac{n^{5/2}}{\eps\log^2(n/\eps)}\right).
 \]
 There the volume encodes a bilinear interaction
 between hidden shifts. Here the parameter is the intensity of a random
-collection of constraints. The central question is how many distinct
-parts of this collection the algorithm can inspect.
+collection of constraints. At fixed \(B\) the ratio of our lower bound
+\eqref{eq:A1} to this earlier bound, ignoring constants, is
+\(\sqrt n/(\varepsilon L^{14})\). The facet budgets differ. With a
+polynomial budget depending on \(\theta\), Theorem~\ref{thm:D} gives
+\(\Omega_{B,m,\theta}(n^{3-\theta}/(\varepsilon^2 L^7))\) for fixed
+\(0<\theta\le1/100\). It does not assert that the degree of the polynomial
+in~\cite{PW} suffices for every \(\theta\).
 
 Cornelissen, Apers and Gribling~\cite[Theorem~4.6 in the preprint]{CAG} study the
 high-precision limit at fixed dimension \(d\). Their randomized membership lower bound has
@@ -350,42 +381,61 @@ selected by the algorithm.
 
 \subsection{Proof overview}
 
-The first collection of constraints is the slab intersection \eqref{eq:A3}. For a fixed
-direction at radius \(r_0\) the expected number of violations is comparable to \(\mu\). A full
-pass forces this number to zero. The difficulty is that the direction is chosen using the
-observations. The signed function in \S\ref{sec:A.1} gives a positive initial expectation and
-a nonpositive final one. Its smoothing permits evaluation from a noisy direction by a finite
-Hermite expansion. Changing the mean of the noise after the transcript costs relative entropy
-proportional to the precision. At first disclosure, almost all of a row's contribution is
-confined to at most one of the separated directions. Keeping only this direction makes it
-possible to increase precision as the row becomes better known. In \S\ref{sec:B.4} we
-compensate for large possible updates of the polynomial, including those from exact real
-observations.
+There are two independent sources of randomness. The slabs in \eqref{eq:A3}
+make points hard to reach. A Poisson collection of additional constraints
+makes the volume hard to estimate. We explain why both are needed.
 
-For the second collection, take a Poisson number of cuts independent of the slabs. For a
-single random cut, write \(p_0\) for the probability of violation at a fixed unit vector. We
-vary the mean count so that the mean number of violations there changes from \(\nu\asymp_B
-n/L^4\) to \(\nu+8\varepsilon\). The normalized radial distributions are concentrated close
-enough to the sphere for the logarithms of the two expected volumes to differ by at least
-\(7\varepsilon\). A point that passes the slabs can reveal all violated Poisson cuts. The
-total probability measure exposed is at most \(O_B(p_0)\) per occupied neighborhood, with a
-negligible total tail. A repeated point exposes no fresh measure. The entropy cost per neighborhood is
-therefore at most \(O_B(\varepsilon^2/\nu)\). Combining this bound with \eqref{eq:A5} gives
+\paragraph{Reaching a direction.}
+For a fixed direction at radius \(r_0\), the expected number of slab
+violations is of order \(\mu=n/(100 L^3)\). After a full pass it is zero.
+One cannot apply a fixed-direction tail bound to the algorithm's output.
+Instead we track a smooth signed test, positive in expectation initially
+and nonpositive after a pass. Its conditional expectation is a martingale
+for each fixed direction.
+
+To choose the direction after seeing the transcript, evaluate the test
+from a Gaussian perturbation of it. A change of measure pays for the
+choice of the mean of that Gaussian. Two features keep the cost small.
+First, a Fourier cutoff and a different moment at each Hermite order
+allow a precision of order \(L^7\) through first disclosure. Second,
+at disclosure a row can matter to at most one of the separated directions.
+We select it with independent noise before raising the precision for later
+observations of this row. For \(m\) directions the resulting fluctuation
+is at most a constant times \(L^{7/2}\sqrt{mq}+m L^7\).
+Comparing with the initial value of order \(mn/L^3\) gives \eqref{eq:A5}.
+
+\paragraph{Learning from a direction.}
+Write \(p_0\) for the violation probability of one Poisson cut at a unit
+vector. We change the mean number of violations there from
+\(\nu\asymp_B n/L^3\) to \(\nu+8\varepsilon\). The logarithms of the two
+expected volumes then differ by at least \(7\varepsilon\). At each point
+passing the slabs, disclose all violated cuts. Repetition has zero additional
+cost in relative entropy. An exact line section needs only the cuts
+violated at the two endpoints of the barrier chord.
+
+For example, moving inwards by \(1/a^2\) can increase our bound on the
+number of accessible neighborhoods by a factor \(e^4\). We choose the
+radial slope so that the exposed probability per neighborhood decreases
+by at least a factor \(e^{512}\) per layer, up to a common constant.
+This permits us to add the costs over depths. The resulting entropy bound is
 \[
-    O_B\!\left(\frac{qL^{16}}{n^2}\right)
-    O_B\!\left(\frac{\varepsilon^2 L^4}{n}\right)
-    =O_B\!\left(\frac{\varepsilon^2 qL^{20}}{n^3}\right)
+    O_B\!\left(\frac{qL^{13}}{n^2}\right)
+    O_B\!\left(\frac{\varepsilon^2}{\nu}\right)
+    =O_B\!\left(\frac{\varepsilon^2 qL^{16}}{n^3}\right).
 \]
-for the relative entropy of the observations. Convexity reduces exposure along an entire line
-to exposure at two endpoints of the slab interval.
+Thus a constant advantage in distinguishing the volumes requires the
+number of queries in \eqref{eq:A1}.
 
-The later proofs address distinct ways an algorithm might obtain more information. In
-\S\ref{sec:D} a small family of adjustable inequalities enforces exact moment constraints. In
-\S\ref{sec:E} random maxima of linear forms replace norms while controlling the number of
-facets. Section~\ref{sec:F} uses the increasing cost of reaching larger radii to bound the
-determinant of a feasible design. Section~\ref{sec:G} conditions on free samples and controls
-how far subsequent queries can move from them. Section~\ref{sec:H} treats lengths, ties and
-projected normals. Appendix~\ref{app:checks} describes the finite checks.
+Theorems~\ref{thm:A}--\ref{thm:C} form the main argument. The packing
+and simulation in Theorem~\ref{thm:B} give the volume lower bound in
+\S\ref{sec:C}. Adjustable cuts in \S\ref{sec:D} then make the moments
+identical. Two extensions build on this construction. Random maxima of
+linear forms control the number of facets in \S\ref{sec:E}, giving the
+design bound in \S\ref{sec:F}. Conditioning on samples in \S\ref{sec:G}
+and on lengths in \S\ref{sec:H} leads to the joint bound of
+Theorem~\ref{thm:joint}. The matrix tasks in Theorem~\ref{thm:G} use a
+separate argument starting in \S\ref{sec:H.3}. Appendix~\ref{app:checks}
+describes the finite checks.
 
 \section{Gaussian slabs and noisy directions}\label{sec:A}
 
@@ -486,135 +536,187 @@ with \(X,g\) independent standard normals, and the corresponding formula with \(
 \(R_\pi(u)^2\). The identity follows from \(\beta^2=\rho\) and
 \(\delta^2(1+\beta^2)=\sigma^2\).
 
-We allow any nonnegative density \(g_*\le e^K\) of total mass at most one relative to
-\(\gamma_n\), and write \(f_*, R_*\) for these same expressions. Let
+We allow any density \(0\le g_*\le e^K\) of mass at most one relative to
+\(\gamma_n\), and write \(f_*,R_*\) for the two preceding expressions with this density.
+We need subprobabilities because we will integrate over a set of rare outcomes
+\emph{before} estimating a polynomial. Throughout this subsection \(b\ge1\) may vary.
+Put \(A_b=1+b^2\), fix \(D_0=100(F+3)\) (or any larger constant), and take
+\(K\ge\max(A_b,L)\). We will use
 \[
- c_j=\mathbb E[h(g)H_j(g)]/\sqrt{j!},\qquad
- V_j=\mathbb E[g_*(X) H_j(X)]/\sqrt{j!}.
+             s=C_2 K A_b L,\qquad J=\lceil C_1(K+A_b L)\rceil ,
 \]
-Then \(|c_j|\le1\) and \(\|V_j\|_F\le e^{K/2}\) by \eqref{eq:A8} and duality. For \(\|\beta
-v\|<1\) define
-\begin{equation}\label{eq:A9}
- F_*(v)=\mathbb E[g_*(X)h(\beta\,v\cdot X+\sqrt{1-\beta^2\|v\|^2}\,g)]
-       =\sum_{j\ge0} c_j\beta^j\langle V_j,v^{\otimes j}\rangle .
-\end{equation}
-For the equality, expand \(h\) in the scalar Hermite basis and condition on \(X\), using the
-generating function. For completeness, a scalar \(L^2(\gamma_1)\) function orthogonal to
-polynomials has integral zero against \(e^{ty}\) for every complex \(t\), by expansion and
-Gaussian exponential moments. Its signed density therefore integrates to zero against every
-translated Gaussian by integrating the imaginary exponentials against a Gaussian in the
-frequency variable. Let these kernels tend to the identity and test against continuous
-functions of compact support. The signed density vanishes, proving completeness.
-Cauchy--Schwarz justifies the expectation of the expansion. The tensor norm bound above gives
-absolute convergence locally, also after any fixed number of derivatives. On the sphere
-\(F_*=f_*\).
+where \(C_1,C_2\) are sufficiently large in terms of \(D_0\).
+The choice of precision \(s\) matters because shifting a Gaussian of covariance
+\(I_n/s\) to a unit vector costs \(s/2\) in relative entropy.
 
-Fix a constant \(D_0=100(F+3)\). Take \(K\ge L^3\), polynomially bounded in \(n\), and set
-\[
-     J=\lceil C_1 K L^3\rceil,\qquad s=C_2 K L^7,\qquad
-                       p=\lceil D_0 L\rceil .
-\]
-Here \(C_1\) is a sufficiently large absolute constant and then \(C_2\) is sufficiently large
-in terms of \(C_1,D_0\). Let \(P_*\) be the polynomial \eqref{eq:A9} through degree \(J\), and
-form \(Q_*\) by replacing \(v^{\otimes j}\) there by \(s^{-j/2}H_j(\sqrt s\,v)\). Both
-polynomials are linear in \(g_*\) at fixed \(K\). At a random \(W=u+G/\sqrt s\), translating
-the generating function gives
-\begin{equation}\label{eq:A10}
- \begin{split}
- Q_*(W)&=P_*(u)+\sum_{j=1}^J
-        \frac{\langle D^j P_*(u), H_j(G)\rangle}{j!\,s^{j/2}},\\
- \mathbb E Q_*(W)&=P_*(u).
- \end{split}
-\end{equation}
-This is the evaluation of a polynomial at \(W\), whose norm can be much larger than one. It
-does not require the infinite series at \(W\).
-
-\begin{lemma}[Noisy directions]\label{lem:noisy} Uniformly for unit \(u\) and all such
-subprobability densities,
+\begin{lemma}[Noisy directions]\label{lem:noisy}
+There is a polynomial \(Q_*\) of degree at most \(J\), linear in \(g_*\), with the
+following properties. For every unit \(u\), let \(W=u+G/\sqrt{s}\), where \(G\)
+is standard Gaussian. Uniformly in the stated densities,
 \begin{equation}\label{eq:A11}
  \begin{split}
- |P_*(u)-f_*(u)|&\le e^{-K},\\
- \|Q_*(u+G/\sqrt s)-P_*(u)\|_{2p}
-       &\le R_*(u)/100+e^{-K}.
+ |\mathbb E Q_*(W)-f_*(u)|&\le n^{-D_0},\qquad
+                   \|Q_*(W)\|_2\le2,\\
+ \Pr\big\{|Q_*(W)-f_*(u)|>R_*(u)/50+3n^{-D_0}\big\}&\le n^{-D_0}.
  \end{split}
 \end{equation}
 \end{lemma}
 
-The small coefficient of \(R_*\) ensures that one can add many terms, nearly all individually
-small, before any stopping rule becomes active.
+The main issue is the simultaneous control of many orders of differentiation. An
+error bound proportional to \(R_*\) is useful when nearly all directions have very
+small contributions. We keep this factor at low orders. At high orders we need
+only an absolute error, and a cutoff in Fourier frequency gives it at the same
+precision. The cutoff is made in one dimension, before taking any derivatives.
 
 \begin{proof}
-We first bound derivatives of \eqref{eq:A9} of orders \(1\le j\le K\). Set
-\(\eta^2=(1+\beta)/2,\ \theta=\beta/\eta^2<1\), and \(\alpha=\sqrt{1-\eta^2}\). Let \((X,Y)\)
-have standard Gaussian marginals in dimensions \(n,1\) with joint Gaussian law and cross
-covariance \(\theta u\). Take independent standard Gaussians \(V,W_0\) of dimensions \(n,1\),
-independent of \((X,Y)\). Then
+Write \(h(y)=\int e^{ity}\,d\chi(t)\), with the inverse Fourier normalization
+included in the complex measure \(\chi\). Indeed, \(d(y)-4=\sqrt{A_b}\,y-b^2-4\),
+and \(h\) is a translate and rescaling of \((w+2)e^{-w^2/2}/3\). The Gaussian
+Fourier formula and its first derivative give
+\[
+     |d\chi(t)|\le C(1+|t|/\sqrt{A_b})e^{-t^2/(2A_b)}\,dt/\sqrt{A_b}.
+\]
+Let \(h_T\) retain only \(|t|\le T=C_0\sqrt{A_b L}\). Choose \(C_0\) so that
+\(\|h_T-h\|_\infty\le n^{-30D_0}\). For real \(v\) define
+\begin{equation}\label{eq:A9}
+ F_*(v)=\int_{-T}^T
+  \mathbb E\!\left[g_*(X)
+     \exp\!\left(it\beta v\cdot X+\tfrac{t^2}2(\beta^2\|v\|^2-1)\right)\right]d\chi(t).
+\end{equation}
+This function is real by conjugate symmetry. On the unit sphere it gives \(f_*\)
+with \(h_T\) in place of \(h\), since the exponential includes the characteristic
+function of \(\delta g\). Its expansion at zero converges with all derivatives
+on compact sets, by the generating function and Gaussian exponential moments.
+
+Let \(P_*\) be that expansion through degree \(J\). Replace \(v^{\otimes j}\)
+in each term by \(s^{-j/2}H_j(\sqrt{s}\,v)\) to form \(Q_*\). Translation in
+the generating function yields
+\begin{equation}\label{eq:A10}
+ Q_*(W)=P_*(u)+\sum_{j=1}^J
+  \frac{\langle D^jP_*(u),H_j(G)\rangle}{j!\,s^{j/2}},
+ \qquad \mathbb E Q_*(W)=P_*(u).
+\end{equation}
+We estimate the derivatives at \(u\), so we never need a convergent infinite
+expansion at the noisy argument \(W\).
+
+\paragraph{Two derivative bounds.}
+For a symmetric tensor \(V\) of order \(k\) and norm at most one, we have
+\[
+  \big(\mathbb E\,g_*(X)\langle V,H_k(X)\rangle^2\big)^{1/2}
+                          \le (C\sqrt{K+k})^k .
+\]
+For \(k=0\) use the mass bound. Otherwise use H\"older with
+\(l=\max(2,\lceil K/k\rceil)\), \(\|g_*\|_{l/(l-1)}\le e^{K/l}\)
+and \eqref{eq:A8}. Differentiating the exponential in \eqref{eq:A9} \(j\)
+times at \(u\) multiplies it by
+\[
+                  (it\beta)^j H_j(X-it\beta u).
+\]
+To check this, expand the quotient of the exponentials at \(u+v\) and \(u\)
+in the argument \(it\beta v\) of the generating function. Translation of the
+tensor gives a sum over \(0\le l\le j\), with coefficients
+\(\binom jl(-it\beta)^l\) and tensors
+\(\operatorname{Sym}(u^{\otimes l}\otimes H_{j-l}(X))\), where
+\(\operatorname{Sym}\) averages over index permutations. Testing against a
+unit tensor leaves a contraction of norm at most one in order \(j-l\).
+Consequently, taking absolute values inside the integral gives
 \begin{equation}\label{eq:A12}
- D^j F_*(u)=\left(\frac{\beta}{\alpha^2}\right)^j
-  \mathbb E\!\left[g_*(\eta X+\alpha V)\,h(\eta Y+\alpha W_0)
-                              H_j(V)H_j(W_0)\right].
+       \|D^j F_*(u)\|_F
+           \le \big[C T(\sqrt{K+j}+T)\big]^j,\qquad j\ge1.
 \end{equation}
-This is Price's identity for Gaussian covariance derivatives~\cite[Theorem~1]{Voigtlaender}
-applied to smoothed functions. Indeed, vary \(u\) in a neighborhood of the sphere where
-\(\|\theta u\|<1\). Differentiation of the joint density in \(u_i\) is
-\(\theta\partial_{x_i}\partial_y\) of the density. This
-follows by differentiating the Gaussian exponential including its determinant factor, or its
-Fourier transform. Integration by parts moves the derivatives to the two Gaussian convolutions
-of \(g_*,h\). Differentiating their kernels \(j\) times contributes the two Hermite tensors
-and a factor \((\eta/\alpha)^{2j}\). The densities and their derivatives in a smaller
-neighborhood have integrable Gaussian bounds times polynomials. The functions convolved are
-bounded, justifying these operations.
 
-Test \eqref{eq:A12} against a symmetric tensor \(T\) of norm one. Cauchy--Schwarz in the
-measure weighted by \(g_*(\eta X+\alpha V)\) gives a factor \(R_*(u)\) from \(h\). In the
-other factor \(W_0\) is independent of the weight and of \(V\), contributing \(\sqrt{j!}\).
-With \(l=\max(2,\lceil K/j\rceil)\), H\'older and \eqref{eq:A8} give
+For low orders integrate in \(t\) first. In the term indexed by \(l\), the
+factor \((it)^{j+l}\) times the exponential integrates to
 \[
-  \left(\mathbb E\,g_*(\eta X+\alpha V)
-                      \langle T,H_j(V)\rangle^2\right)^{1/2}
-  \le e^{K/(2l)} (2lj)^{j/2}\le (C K)^{j/2}.
+       \delta^{-j-l}\mathbb E_g
+                [H_{j+l}(g)h_T(\beta\,u\cdot X+\delta g)] .
 \]
-We used \(\|g_*\|_{l/(l-1)}\le e^{K/l}\). Since \(\alpha^2\asymp L^{-3}\), this proves
+This follows by integrating the scalar Hermite generating function against
+\(e^{it\delta g}\). Cauchy--Schwarz with weight \(g_*(X)\) gives one factor
+\(R_T\le R_*(u)+n^{-30D_0}\) from \(h_T\). In the other factor \(g\)
+is independent of \(X\), so the squared norm of \(H_{j+l}(g)\) is
+\((j+l)!\). Bounding \(\beta\) by one gives
+\[
+ \|D^j F_*(u)\|_F\le R_T\sum_{l=0}^j\binom jl\delta^{-j-l}
+     \sqrt{(j+l)!}\,(C\sqrt{K+j})^{j-l}.
+\]
+Since \(\delta^{-1}\le C\sqrt{A_b}\) and
+\((j+l)!\le j!(2j)^l\), the binomial theorem gives
 \begin{equation}\label{eq:A13}
-           \|D^j F_*(u)\|_F
-             \le R_*(u)\sqrt{j!}\,(C L^3\sqrt K)^j .
+ \|D^j F_*(u)\|_F\le R_T\sqrt{j!}
+       \big[C\sqrt{A_b}\,(\sqrt{K+j}+\sqrt{A_b j})\big]^j .
 \end{equation}
-Only one of the two independent smoothing variables is affected by the weight. Paying the
-density bound for both would lose a power of \(K\).
+Here the factor from \(A_b j\) pays for differentiating the quadratic
+term in the exponential. It is important to keep \(j\) in this factor.
 
-We give the truncation details because the degree and the precision both vary with \(K\). In
-\eqref{eq:A10} the multiplier converting the norm of a derivative of order \(j\ge1\) to an
-upper bound for the probability norm of its contribution is at most
+\paragraph{Truncation in polynomial degree.}
+In \eqref{eq:A10}, replacing \(D^j P_*\) by \(D^j F_*\) for all
+\(0\le j\le J\) costs at most \(n^{-20D_0}\) in total \(L^2\) norm.
+Indeed the coefficient tensor of degree \(\ell\) in \eqref{eq:A9} has norm
+at most \(C e^{K/2}T^\ell/\sqrt{\ell!}\), by \eqref{eq:A8} and
+\(\mathbb E g_*^2\le e^K\). After \(j\) derivatives, contraction at \(u\),
+division by \(j!\) and evaluation against \(s^{-j/2}H_j(G)\), multiply
+this bound by at most \(\binom{\ell}{j}(\ell/s)^{j/2}\).
+Thus the total cost is at most
 \[
-         (2pj)^{j/2}/(j!s^{j/2})\le(C\sqrt{p/(sj)})^j .
+ C e^{K/2}\sum_{\ell>J}
+      \frac{T^\ell}{\sqrt{\ell!}}(1+\sqrt{\ell/s})^\ell
+ \le C e^{K/2}\sum_{\ell>J}
+      \left(\frac{\sqrt e\,T}{\sqrt{\ell}}+
+                    \frac{\sqrt e\,T}{\sqrt s}\right)^\ell .
 \]
-For \(j=0\) take multiplier one. A degree \(\ell\) term of \eqref{eq:A9} has derivative norm
-at most \(e^{K/2}\beta^\ell\ell^j\) at the unit vector, by partial contraction. Use
-\(-\log\beta\ge c_2/L^3\). For \(0\le j\le K\), the error from \(\ell>J\), after the
-multiplier, is at most
+The base is at most \(1/4\) by the choices of \(C_1,C_2\), and
+\(J\ge C_1\max(K,L)\). This also proves the required bias bound.
+
+\paragraph{Choosing the moment at each order.}
+Let \(Z_j\) denote the \(j\)-th summand with \(F_*\) in place of \(P_*\).
+For \(1\le j\le L\) use \(p_j=\lceil 4D_0 L/j\rceil\). By
+\eqref{eq:A8} and \eqref{eq:A13},
 \[
- e^{K/2}\sum_{\ell>J} e^{-c_2\ell/L^3}
-       (\ell/J)^j\left(CJ\sqrt{p/(sj)}\right)^j
-       \le e^{-3K},
+ \|Z_j\|_{2p_j}
+   \le R_T\left[C\sqrt{p_j A_b(K+j+A_b j)/s}\right]^j
+   \le R_T\,1000^{-j}.
 \]
-where the powers at zero are one. In detail, \((\ell/J)^j\le e^{K\ell/J}\), and
-\(CJ\sqrt{p/(sj)}\le c_3\sqrt{K/j}\) with \(c_3\le e^{-6}\) by the choice of \(C_2\). The last
-power is at most \(e^{K/(2e)}\) by maximizing \(x\log(1/x)\). Choosing \(c_2 C_1\) large
-absorbs these factors and the \(O(L^3)\) geometric prefactor. For \(j>K\) use the finite
-polynomial directly. Its total contribution in \eqref{eq:A10} at these orders has probability
-norm at most
+Indeed \(p_j j=O_{D_0}(L)\), \(K\ge A_b\), and \(C_2\) can be increased.
+Markov's inequality at \(R_T\,200^{-j}\) costs at most
+\(5^{-2jp_j}\) per order, with zero terms omitted. For \(j>L\) use
+\eqref{eq:A12} instead, giving
 \[
-       (J+1)e^{K/2}\sum_{K<j\le J}
-                   (C J\sqrt{p/(sj)})^j\le e^{-2K}.
+       \|Z_j\|_2\le
+       \left[C T\sqrt{(K+j+T^2)/(sj)}\right]^j
+       \le e^{-20D_0 j}.
 \]
-For the remaining terms insert \eqref{eq:A13} and \eqref{eq:A8} into \eqref{eq:A10} and sum
-the norms. The result, excluding the truncation errors, is at most
-\[
-          R_*(u)\sum_{1\le j\le K}(C L^3\sqrt{p K/s})^j
-                 \le R_*(u)/100
-\]
-by increasing \(C_2\). These inequalities imply both parts of \eqref{eq:A11}.
+Here \(T^2=O_{D_0}(A_b L)\) and \(j>L\) imply
+\(T^2(K+j+T^2)/j=O_{D_0}(K A_b L)\).
+The sum at these orders and the polynomial truncation error together
+have \(L^2\) norm at most \(n^{-18D_0}\). Apply Markov at \(n^{-D_0}\)
+and sum the low-order thresholds. The triangle inequality also bounds
+the full \(L^2\) norm in \eqref{eq:A11}. This proves the lemma.
 \end{proof}
+
+\paragraph{Why this precision is needed.}
+The probability guarantee in \eqref{eq:A11}, uniformly over the allowed
+densities and directions, requires \(s=\Omega(K A_b L)\) for any estimator
+given \(g_*\) and a single \(W\).
+To see this, condition a standard Gaussian row on the rectangle
+\[
+       4\le b(Z_1-b)\le 17/4,\qquad
+       \sqrt K/4\le Z_2\le\sqrt K/3 .
+\]
+Its probability is at least \(c(\sqrt K/b)e^{-5K/9}\ge e^{-K}\)
+for large \(n\), by the minimum density in each interval and \(b^2\le K\).
+Thus for the conditioned law \(\pi\), smoothing gives \(g_*=g_\pi\le e^K\)
+by conditional averaging. At \(u=e_1\), \eqref{eq:A6} gives
+\(f_\pi(u)>0.45\). Take \(v=e_1\cos t-e_2\sin t\) with
+\(t=20/(b\sqrt K)\). Throughout the rectangle
+\(b(v\cdot Z-b)\le17/4-5\sin(t)/t<0\), so \(f_\pi(v)\le0\).
+Since \(R_\pi\le1\), thresholding the estimate at \(1/4\) distinguishes
+the two means of \(W\) with error at most \(n^{-D_0}\).
+For equal priors the optimal error is
+\(\bar\Phi(\sqrt{s}\|u-v\|/2)\), by comparing the two Gaussian densities.
+Now \eqref{eq:A4} and \(\|u-v\|\le t\) give the stated necessity.
+This calculation concerns uniform estimation from one noisy direction.
+It does not determine the optimal logarithmic factor for volume.
 
 \subsection{One relevant direction per row at first disclosure}\label{sec:A.3}
 
@@ -680,7 +782,7 @@ consequences.
 is at most \(1+m n^{-D_0}\).
 \item Just after the first disclosure of a row, retain the index maximizing \(m_E\cdot
 W^0_j\), breaking ties by index. Use \(W^0_j=u_j+G^0_j/\sqrt{s_0}\) with independent standard
-Gaussian vectors \(G^0_j\) and \(s_0=8C_2 L^{10}\). When \eqref{eq:A15} selects a direction,
+Gaussian vectors \(G^0_j\) and \(s_0=8C_2 L^4 A_b\asymp L^7\). When \eqref{eq:A15} selects a direction,
 the chance that it loses is at most \(2m\exp(-c s_0\omega^4)\) by the score gap. In either
 case the expected sum of the absolute \(f_\pi\)'s discarded at this transition is \(O(m
 n^{-D_0})\), since \(|f_\pi|\le R_\pi\).
@@ -884,10 +986,9 @@ dimensional factor.
 Fix \(1\le m\le q\). Use \eqref{eq:B4} for changes of the sum of the \(m\) polynomials
 evaluated on a list \(W_j\), with \(K=8L^3\) throughout this part. At each performed test
 include the change only if the two prospective sums are bounded in absolute value by three.
-Use \eqref{eq:B6} with \(h_0=q\) and a centered Gaussian list of precision \(s_0=8C_2
-L^{10}\), shifted to any separated unit list as above. This gives the bound
+Use \eqref{eq:B6} with \(h_0=q\) and a centered Gaussian list of precision \(s_0=8C_2 L^4 A_b\), shifted to any separated unit list as above. This gives the bound
 \begin{equation}\label{eq:B7}
-                       C_F'(L^5\sqrt{mq}+m L^{10})
+                       C_F'(L^{7/2}\sqrt{mq}+m L^7)
 \end{equation}
 on the absolute expected change under the shift, except with probability \(2n^{-D_0}\) over the history.
 
@@ -895,9 +996,9 @@ We explain why this controls the sum of changes of the actual \(f_\pi(u_j)\) thr
 disclosure, simultaneously for all lists. Fix any history satisfying \eqref{eq:B3} and any one
 separated unit list. For a single cell covered by \eqref{eq:A11}, we have
 \begin{equation}\label{eq:B8}
-       |Q_\pi(W_j)-f_\pi(u_j)|\le R_\pi(u_j)/50+3e^{-K}
+       |Q_\pi(W_j)-f_\pi(u_j)|\le R_\pi(u_j)/50+3n^{-D_0}
 \end{equation}
-except with probability \(2^{-2p}\le n^{-D_0}\) under the shifted list. In particular the
+except with probability at most \(n^{-D_0}\) under the shifted list. In particular the
 \(L^2\) norm of a single polynomial under this shift is at most two. When \eqref{eq:B8} holds
 for both children and all \(j\) at a new-row test, both child sums are in \([-3,3]\) by
 \eqref{eq:A15}.
@@ -911,12 +1012,18 @@ unsafe polynomial updates, averaged over the shifted list, is at most
             |U_t-p_t^+|\,4m\sqrt{2m n^{-D_0}}
 \]
 by Cauchy--Schwarz. Without the omission the expectation differs from the change of the
-\(f_\pi\)'s by at most \(2m e^{-K}|U_t-p_t^+|\), by \eqref{eq:A10}--\eqref{eq:A11}. The sum of
+\(f_\pi\)'s by at most \(2m n^{-D_0}|U_t-p_t^+|\), by \eqref{eq:A10}--\eqref{eq:A11}. The sum of
 the absolute multipliers is \(O_F(q+L)\) by \eqref{eq:B3}. This makes the combined error
 \(o(1)\) uniformly on each such history for each separated list. The uniformity of
 \eqref{eq:B6} accounts for the choice of directions after the history.
 
 \subsection{Repeated comparisons and exact projections}\label{sec:B.4}
+
+A row now has a single target, selected with noise independent of the
+one used to estimate its changes. We need only the signed change averaged
+over this selection. For an exact projection, even unlikely outcomes
+enter the conditional mean. We group the costly outcomes into a single
+subprobability before bounding their contribution.
 
 Group a disclosed row's subsequent observations by the value of \(J_i\) \emph{before} an
 observation. Use levels \(k=2^j L^3,\ j\ge0\). The first covers \([0,2L^3)\), the others
@@ -929,11 +1036,18 @@ the indicated exceptional histories, the counts of intervals are bounded by
 For the second bound, each such visit requires at least \(k-L^3\ge k/2\) in subsequent charges
 to that row. Choose \(C_F'\) large enough. There are at most \(O_F(L)\) levels with positive
 caps. Impose these caps in the order of entry, ignoring additional intervals even on
-exceptional histories.
+exceptional histories. The actual counts \(\mathcal N_k\) on the good histories also satisfy
+\begin{equation}\label{eq:budget}
+                         \sum_{k>L^3} k \mathcal N_k\le C_F' q L .
+\end{equation}
+Indeed the levels above the first visited by a given row sum to at most twice its
+largest such level. That level costs at least half its value in subsequent charges.
+Sum over rows and use \eqref{eq:B3}. This sharper accounting will also be useful
+when the slab threshold is smaller.
 
 For a disclosed row \(i\) choose \(j_i\) by the last rule of \S\ref{sec:A.3} at its first
 disclosure, using an auxiliary list \(W^0\). In its subsequent intervals use
-\(Q_\pi(W_{j_i})\) with \(K=8k\), \(s=C_2 K L^7\) at the current level. Recall that the query
+\(Q_\pi(W_{j_i})\) with \(K=8k\), \(s=C_2 K A_b L\) at the current level. Recall that the query
 tree uses neither list. Under the prior and each product shift the two lists are independent
 at a fixed transcript. The conclusion in \eqref{eq:B10} concerns the \emph{signed sum averaged
 over the selector} and the independent estimator. It gives no bound on the mean absolute
@@ -963,21 +1077,35 @@ two values of magnitude at most three, including when the last outcome is unsafe
 corrections cost at most one. This proves the required absolute bound seven.
 
 Apply \eqref{eq:B5}--\eqref{eq:B6} with the two independent centered lists of precisions
-\(s_0,s\), shifted to the same directions. Here \(D_1=m(s+s_0)/2\), and \eqref{eq:B9} gives
-the following bounds on the expected martingale sums under the shifts, outside an event of
-probability \(2n^{-D_0}\) per level,
+\(s_0,s\), shifted to the same directions. Here \(D_1=m(s+s_0)/2\).
+For each level run the argument for every power-of-two cap up to the first
+one at least \(h_k\), always imposing the limits in \eqref{eq:B9}. Each cap is
+specified before the experiment. After taking a union bound we can use the
+least cap covering \(\mathcal N_k\), since the resulting sum is unchanged. There are
+\(O_F(L)\) choices per level, each with failure probability at most
+\(2n^{-D_0}\). Zero visits give zero contribution. For the absolute values of
+the expected martingale sums under the shifts we obtain
 \begin{equation}\label{eq:B10}
  \begin{array}{ll}
-             C_F' \sqrt{m q}\, L^5      & (k=L^3),\\
-             C_F' \sqrt{m q}\, L^4      & (k\ge2L^3).
+             C_F'\sqrt{m q}\, L^{7/2}      & (k=L^3),\\
+             C_F'\sqrt{m \mathcal N_k k A_b L}      & (k>L^3).
  \end{array}
 \end{equation}
+By Cauchy--Schwarz and \eqref{eq:budget} the sum over the higher levels
+is at most \(C_F'\sqrt{m q A_b L^3}=O_F(\sqrt{m q}\,L^3)\).
+Only the number of intervals was used here. Their lengths can be arbitrary.
 
 \paragraph{Cost of correcting and stopping.}
 We next compare \eqref{eq:B10} to the change of \(f_\pi\). Fix an actual past, and fix the
 auxiliary list for selection. Average only over the independently shifted estimation list,
-denoting this by \(\mathbb E_W\). The selected index is now fixed. For the comparison, define
-\(\xi_t\) by the same formula even if the interval has already been stopped. The current row
+denoting this by \(\mathbb E_W\). The selected index is now fixed. Let \(P_t\) be the law of the next observation at this past. For each fixed
+argument \(w\) define, even after the interval has stopped,
+\[
+ \xi_t(w)=\int (Y'(w,z)-Y(w))\mathbf1_{\mathrm{safe}}(w,z)\,dP_t(z).
+\]
+We use this same function for every shift of the estimation list. In
+particular, selecting a shift from a completed history never changes
+\(P_t\) to a law conditioned on the realized successor. The current row
 law satisfies \eqref{eq:B2} with \(2I\le4k\). For any candidate outcome with \(c_t\le k\), the
 next law satisfies \(2I'\le6k\). Thus both are covered by \eqref{eq:A11}. For each such
 candidate, \eqref{eq:B8} and Cauchy--Schwarz bound
@@ -1000,8 +1128,11 @@ give
        \mathbb E[(Y'-Y)\mathbf{1}_{c_t>k}\mid T_{\mathrm{past}}]
              \right|
           =\mathbb E_W |Q_*(W_{j_i})-p_* Y|
-          \le C(\sqrt{p_*}+e^{-K}).
+          \le C(\sqrt{p_*}+n^{-D_0/2}).
 \]
+Indeed on the good event of \eqref{eq:A11} we have
+\(|Q_*|\le p_*+\sqrt{p_*}/50+3n^{-D_0}\). The exceptional event contributes
+at most \(2n^{-D_0/2}\) by Cauchy--Schwarz, and \(p_*\mathbb E_W|Y|\le 2p_*\).
 This step averages the rare branch before taking absolute values. Since the complete
 conditional mean of \(Y'-Y\) is zero for each fixed argument, these estimates prove
 \begin{equation}\label{eq:B11}
@@ -1018,14 +1149,14 @@ have total \(L^2\) norm at most \(4h_k\) by \eqref{eq:A11}, and the stopped sum 
 at most \(7h_k\). Thus Cauchy--Schwarz on the exceptional event and \eqref{eq:B11} for the
 corrections cost \(o(1)\) even summed over all levels. By \eqref{eq:A10} and
 Lemma~\ref{lem:noisy}, the average of the unrestricted differences is the corresponding sum of
-changes of \(f_\pi(u_{j_i})\) up to \(2h_k e^{-K}\). Integrate over the selection list. The
+changes of \(f_\pi(u_{j_i})\) up to \(2h_k n^{-D_0}\). Integrate over the selection list. The
 resulting error bounds are uniform for every fixed history under consideration and every
 separated list of directions. No unbiasedness for a polynomial selected using its own noise
 has been assumed.
 
 \subsection{Summing the changes}\label{sec:B.5}
 
-Use a union bound over \(1\le m\le q\) and all the \(O_F(L)\) levels, and include the high
+Use a union bound over \(1\le m\le q\) and all the \(O_F(L)\) levels and caps per level, and include the high
 probability estimates of \S\ref{sec:B.1}. The total failure probability, including the
 coupling error, is at most \(n^{-10}\) for sufficiently large \(n\). At a remaining history
 take a maximum packing of size \(M\) as in Theorem~\ref{thm:B}. If \(M=0\) we are done.
@@ -1051,12 +1182,84 @@ This is where the order of averaging in \S\ref{sec:B.4} matters.
 
 Equations \eqref{eq:B7} and \eqref{eq:B10} therefore imply
 \[
-           c_1m\mu\le A_F\big(L^5\sqrt{mq}+m L^{10}\big)+o(1).
+           c_1m\mu\le A_F\big(L^{7/2}\sqrt{mq}+m L^7\big)+o(1).
 \]
 Since \(\mu=n/(100L^3)\) and \(m\ge1\), the linear term and the error together are at
 most \(c_1m\mu/2\) for large \(n\). Squaring the remaining inequality gives
-\(m\le (200A_F/c_1)^2 qL^{16}/n^2\). Thus \(M\le2m\) proves \eqref{eq:A5} with
+\(m\le (200A_F/c_1)^2 qL^{13}/n^2\). Thus \(M\le2m\) proves \eqref{eq:A5} with
 \(C'_F=2(200A_F/c_1)^2\).\hfill\(\square\)
+
+\subsection{Adjusting the packing estimate}\label{sec:E.1}
+
+A point deeper inside the ball is easier to find. We will pay for this
+increase by a decrease in the probability of seeing a cut. It is useful to
+allow a variable slab threshold at the same time.
+
+\begin{lemma}[Packing at a specified radius]\label{lem:layer}
+Fix \(F>0\) and \(U\ge1\). Suppose \(1\le q\le n^F\) and
+\(C(F)L\le a^2\le U L^3\), where the lower constant is sufficiently large.
+Put
+\[
+ N=\lceil n/(100 a^2\bar\Phi(a))\rceil,\qquad
+ b=a/r_*,\qquad
+ 1-(L/100+1)/a^2\le r_*\le 1+ L/a^2 .
+\]
+Use the same array of slabs, allowing the full list and projection access of
+Theorem~\ref{thm:B}. Count points that pass a full test of the slabs and have norm at least
+\(r_*\), even outside the unit ball. For separation \(\omega=C_F\sqrt L/a\), one has with
+probability at least \(1-n^{-10}\)
+\begin{equation}\label{eq:E3}
+          M\le C_{F,U}\,\frac{q\,\mathcal P(a)}{n^2}
+                  \left(\frac{\bar\Phi(a)}{\bar\Phi(b)}\right)^2 ,
+ \qquad \mathcal P(a)=a^8 L+a^6 L^3 .
+\end{equation}
+Here \(C_F\) is independent of \(U\).
+
+\end{lemma}
+\begin{proof}
+We detail the parameter changes to \S\S\ref{sec:A}--\ref{sec:B}. There was no upper bound on
+the points used in individual row tests. The final implication for an accepted direction is
+still \(Z_i\cdot u\le b\). In \eqref{eq:A6}--\eqref{eq:A7} the initial sum is at least
+\[
+       c m'\,n\,\bar\Phi(b)/(a^2\bar\Phi(a))
+\]
+for \(m'=\lceil M/2\rceil\le q\) directions of a maximum packing with \(M>0\), as in
+\S\ref{sec:B.5}. The tail ratio in this last display is at least \(e^{-2a^2(1-r_*)_+}\), by
+\eqref{eq:A4}, since for \(0\le d=1-r_*\le 1/4\) and large \(n\) we have
+\((b^2-a^2)/2+\log(b/a)\le 2a^2d\). Also \(|b^2-a^2|=O(L)\), with absolute implied constant.
+In \eqref{eq:A15} the transverse component bound is \(C_F'\sqrt L\) since \(\log N\le
+a^2/2+2L\) and \(\bar\Phi(\rho(b-C_4\sqrt L/b))\le N^{-1}n^{O_F(1)}\). The longitudinal lower
+bound \(b-C_F'\sqrt L\) is at least \(a/2\) for large \(C(F)\). This gives the stated
+separation after normalization.
+
+Take the starting level \(k_0=C_0'a^2\) large enough to dominate \(A_b\),
+\(\log(1/\tau)\) and \(8D_0 L\). Use Lemma~\ref{lem:noisy} with
+\(K=8k\) at level \(k\), starting at \(k_0\) for new rows. Thus
+\(s\asymp k a^2 L\) and \(s_0\asymp a^4 L\). The selection estimate
+still holds since \(s_0\omega^4\gg L\). In \eqref{eq:B3} the
+projection cost uses \(\log(1/\delta)=O_U(\log L)\), and the tail
+at \(k_0\) suffices for \eqref{eq:B11}. The first level costs
+\(O(\sqrt{m'q a^4 L}+m'a^4 L)\) including the new tests.
+Equations \eqref{eq:budget} and \eqref{eq:B10} with this starting level
+bound the remaining sum by \(O(\sqrt{m' q a^2 L^3})\).
+The initial sum dominates \(m'a^4 L\) since
+\(a^2(1-r_*)_+\le L/100+1\). Absorb this term, square and use
+\(M\le2m'\) to obtain \eqref{eq:E3}.
+\end{proof}
+
+Here is the form we will use repeatedly. Put \(J_r=\lfloor L/100\rfloor\)
+and partition \(1-J_r/a^2\le r\le1\) by the depth \(a^2(1-r)\).
+For \(0\le j<J_r\) assign depth in \([j,j+1]\) to layer \(j\), breaking
+ties arbitrarily. For a list of at most \(2q\) passed points, let \(M_j\)
+be the packing number at separation \(C_F\sqrt L/a\) in layer \(j\).
+We may add passed points of radius above one to layer zero.
+Applying \eqref{eq:E3} with \(r_*=1-(j+1)/a^2\) yields
+\begin{equation}\label{eq:depth}
+       \mathbb E M_j\le C_{F,U}\,q\,\mathcal P(a)n^{-2}e^{4j}.
+\end{equation}
+Indeed the squared tail ratio costs at most \(e^{4(j+1)}\), and the
+exceptional contribution is at most \(2q n^{-10}\). In particular
+\(\mathcal P(L^{3/2})=O(L^{13})\).
 
 \section{Distinguishing volumes requires many shell locations}\label{sec:C}
 
@@ -1072,8 +1275,8 @@ properties.
 Take
 \[
  \begin{aligned}
-    c_0&=\sqrt{(300+80B)L},\qquad A=2c_0 L^3,\qquad p_0=2\bar\Phi(c_0),\\
-    \nu&=\frac{n}{100(A+c_0)(c_0+1/c_0)}\asymp_B n/L^4.
+    c_0&=\sqrt{(300+80B)L},\qquad A=1024a^2/c_0-c_0,\qquad p_0=2\bar\Phi(c_0),\\
+    \nu&=\frac{n}{100(A+c_0)(c_0+1/c_0)}\asymp_B n/L^3.
  \end{aligned}
 \]
 In experiment \(j=0,1\), draw a Poisson number of independent standard Gaussian vectors \(Y\)
@@ -1097,7 +1300,7 @@ We use volumes normalized by \(|B_n|\). Define
        p(r)=2\bar\Phi(a/r),\qquad
        w(r)=2\bar\Phi((A+c_0)/r-A).
 \]
-At radius \(r>0\) the probability of survival is exactly
+For \(0<r\le1\) the probability of survival is
 \begin{equation}\label{eq:C2}
       S_j(r)=(1-p(r))^N e^{-\Lambda_j w(r)},\qquad
       V_j=\mathbb E[|K_j|/|B_n|]=\int_0^\infty e^{-x}S_j(e^{-x/n})\,dx .
@@ -1168,6 +1371,23 @@ We will use \eqref{eq:A5} on the endpoints of exact chords of \(D\). Later choic
 on these values with arbitrary precision. The following simulation uses the additional access
 in Theorem~\ref{thm:B}.
 
+We distinguish the record of the oracle answers, \(\mathcal H_t^{\rm out}\),
+from the simulator's record, \(\mathcal H_t^{\rm sim}\), at the end of
+call \(t\). Both contain the policy seed and the initial data. The latter
+also retains all random choices, individual comparisons up to each first
+failure, projections and any lengths measured. At each internal step the
+next row and observation rule are determined by this record and fresh
+independent randomness. Conditioning on the result updates just that
+row's factor. Since the output is determined by the record, we have
+\[
+ \mathcal H_t^{\rm out}\subseteq\mathcal H_t^{\rm sim},\qquad
+ \mathcal L((Z_i)_i\mid\mathcal H_t^{\rm sim})
+   =\bigotimes_i\mathcal L(Z_i\mid\mathcal H_t^{\rm sim}).
+\]
+This distinction matters even for two intervals \([-U_i,U_i]\) with
+independent \(U_i\) uniform on \(\{1,2\}\). Given a right endpoint of
+one, each \(U_i\) is two with probability \(1/3\), yet they cannot both be two.
+
 Intersect the line first with the known ball. If nonempty, insert the \(N\) slab constraints
 in independent uniformly random order, maintaining the current interval. For each slab it
 suffices to test both signs at both endpoints. Insertions leaving the interval unchanged can
@@ -1178,7 +1398,7 @@ rows. Stop on emptiness. The failing row has been disclosed, as required. The li
 handle singletons. Finally test both endpoints of a nonempty result explicitly as full
 queries, so they are counted in \eqref{eq:A5}.
 
-For any fixed line and array this costs \(O(\log N)\) lists and projections except with
+For any fixed line and array this insertion procedure costs \(O(\log N)\) lists and projections except with
 probability \(\exp(-c\log N)\) over the order. To prove it, generate the permutation
 backwards. For any set of \(j\) rows already present, at most two choices of a row to remove
 can give a strict change of interval. For a nonempty interval one needs a unique active lower
@@ -1283,10 +1503,35 @@ for the number strictly below \(z\), or below \(R\) in the first case, before se
 the candidate. This proves a fixed lower bound on success in every attempt. In particular the
 calculation does not assume independence conditional on the selected candidate.
 
-After taking the final intersection with the original public interval explicitly test both
-endpoints of a nonempty answer as full lists. Every attempt above uses an absolute constant
-number of lists and projections. Conditional on the past, each unfinished step succeeds with
-probability at least a fixed \(p>0\), and at most \(3q\) such successes are required.
+The following procedure summarizes the simulation. Each restart repeats
+only the current step and retains all individual observations.
+
+\medskip
+\noindent\begin{minipage}{\linewidth}
+\hrule\medskip
+\noindent\textbf{Simulating an exact line section}
+\begin{enumerate}
+\setlength{\itemsep}{2pt}
+\item If the public interval is empty, return it. Otherwise balance the
+misses at a median. For \(b<64\) inspect the failures at the median.
+For \(b\ge64\) try to certify emptiness or a singleton with two misses.
+Restart unless the step certifies emptiness or finds \(t_0\).
+\item Return the empty set if certified. Otherwise enlarge the public interval to include
+\(t_0\). In each direction use the mass-one quantile or the public endpoint
+to find a candidate. Restart that direction if the candidate search fails
+or eight rows shorten it. Keep the closest verified bound.
+\item Clip to the original interval. If nonempty, run a full test at each
+endpoint. Return the resulting interval.
+\end{enumerate}
+\hrule
+\end{minipage}
+\medskip
+
+Each attempt uses an absolute constant number of lists and projections.
+For the two median cases the success probabilities are at least \(3/4\)
+and \((1-8/64)/32-1/1000\), respectively. For either endpoint the
+probability is at least \(1-e^{-1}-1/100-1/8\). Thus \(p=1/50\)
+works at every unfinished step, and at most \(3q\) successes are required.
 Continuing with forced successes after termination, the chance the first \(s\) attempts give
 fewer than \(3q\) successes is at most
 \[
@@ -1308,27 +1553,29 @@ Theorem~\ref{thm:B}.
 
 \subsection{What can be learned about the intensity?}\label{sec:C.4}
 
-Let \(L\le q\le n^{2B+5}\) be a bound on the total number of calls. For membership give the
-policy the first-failure answer for \(D\), and on a pass also all the \(Y\)'s violating
-\eqref{eq:C1} at the point. For an exact line give the exact interval for \(D\), and all
-\(Y\)'s violating \eqref{eq:C1} at either endpoint of that interval when it is nonempty. In
-either case the requested answer for \(K_j\) is determined. Indeed an undisclosed constraint
-holds throughout the chord by convexity. Previously disclosed rows can be recognized when
-reported again.
+Let \(L\le q\le n^{2B+5}\) bound the number of calls. On a membership query
+inside the public ball, give the policy the first-failure answer for the
+slabs, and on a pass also all the \(Y\)'s violating \eqref{eq:C1} there.
+For a line give the exact interval for \(D\) and all \(Y\)'s violating
+\eqref{eq:C1} at either endpoint when the interval is nonempty.
+These data determine the requested answer for \(K_j\), since a constraint
+satisfied at both endpoints holds throughout their segment by convexity.
 
-Write \(\mathcal X\) for the set of points passed by \(D\) in membership calls, or nonempty
-barrier-chord endpoints in line calls. Define \(M\) as the maximum packing at separation
-\(\omega\) among the directions of points of \(\mathcal X\) in the shell. By
-Theorem~\ref{thm:B} with \(F=2B+7\), for a suitable \(\omega=C_F/L\),
+Write \(\mathcal X\) for the passed membership points and the endpoints of
+the nonempty barrier chords. There are two different conditionings in the
+argument. To bound where the policy can go, include the entire Poisson
+collection and the private seed as independent data of a strategy querying
+\(D\). To bound the information at these locations, we will instead fix
+the barrier without revealing it to the policy.
+For the first calculation, apply \S\ref{sec:C.3} with a cap \(C q\) on lists
+and projections, including endpoint checks. The cap fails with probability
+at most \(n^{-12}\), when we use \(|\mathcal X|\le2q\).
+With \(F=2B+7\), \eqref{eq:depth} therefore gives, in experiment zero,
 \begin{equation}\label{eq:C7}
-                  \mathbb E_0 M\le C_B q L^{16}/n^2 .
+             \mathbb E_0 M_j\le C_B q L^{13} n^{-2} e^{4j}
+                      \quad (0\le j<J_r).
 \end{equation}
-The subscript denotes experiment zero. Include the entire second collection and the private
-seed as independent data of a strategy querying \(D\), so the extra responses can be generated
-internally. For lines, use the conditional simulation of \S\ref{sec:C.3} with a cap \(C q\) on
-both lists and projections, including the endpoint checks. The cap is exceeded with
-probability at most \(n^{-12}\). Use \(M\le2q\) on the exceptional events. All directions
-selected using earlier responses are covered by \eqref{eq:A5}.
+Here \(j\) indexes depth only and the separation is \(\omega=C_F/L\).
 
 For any realized list put
 \[
@@ -1339,26 +1586,36 @@ For any realized list put
 For the preceding strategy and query budget,
 \begin{equation}\label{eq:C8}
                 \mathbb E_0\gamma_n(U)
-                       \le C_B p_0 q L^{16}/n^2 .
+                       \le C_B p_0 q L^{13}/n^2 .
 \end{equation}
 \end{lemma}
 \begin{proof}
-At \(\|x\|<r_0\) the threshold for a scalar projection in the normalized direction is at least
-\(c_0+A/a^2=3c_0\), with \(E(0)\) empty. All these points together cost at most
-\(4q\bar\Phi(3c_0)\). For the others, take a maximal \(\omega\)-separated sublist of
-directions. Every other direction is within \(\omega\) of a center. Let \(v\) be in the group
-of \(u\). A violation at direction \(v\) implies either
+At positive radius \(r\le1\) the absolute projection threshold for a
+violation is \(c_0+(A+c_0)(1/r-1)\). Thus at depth at least \(j\)
+it is at least \(c_0+1024j/c_0\). This choice of slope has two effects.
+At depth \(J_r\) the violation probability is at most
+\(p_0 e^{-1024J_r}\le p_0 n^{-4}\) by \eqref{eq:A4}. At smaller depths
+we can still afford the increase in the number of directions in \eqref{eq:C7}.
+
+In each layer take a maximal separated sublist. If \(v\) lies within
+\(\omega\) of a representative \(u\), a violation at \(rv\) in layer \(j\) implies
 \[
-               |y\cdot u|>c_0-C_8/\sqrt L
-                  \quad\text{or}\quad
-               |y\cdot(v-u)|> C_8/\sqrt L .
+   |y\cdot u|>c_0-C_8/\sqrt L+1024j/c_0
+       \quad\text{or}\quad |y\cdot(v-u)|>C_8/\sqrt L .
 \]
-Take \(C_8\) sufficiently large in terms of \(F,B\). The first event has measure at most \(C_B
-p_0\) by \eqref{eq:A4}, with a possibly large constant. Each second event has measure at most
-\(2\exp(-C_8^2 L/(2C_F^2))\le p_0 n^{-4}\). By \eqref{eq:A4}, \(\bar\Phi(3c_0)\le p_0 n^{-4}\)
-as well. These estimates concern a fresh Gaussian in the measure of the union, and hold
-deterministically for every list. Taking expectations in the bound \(C_B p_0 M+O(q p_0
-n^{-4})\) proves \eqref{eq:C8}.
+Choose \(C_8\) so that the second event has probability at most
+\(2\exp(-C_8^2 L/(2C_F^2))\le p_0 n^{-4}\) per point.
+The first has probability at most \(C_B p_0 e^{-512j}\) per
+representative by integrating \eqref{eq:A4}, first from
+\(c_0-C_8/\sqrt L\) to \(c_0\) and then over the threshold increase
+from \(c_0-C_8/\sqrt L\ge c_0/2\).
+These are bounds for a fresh Gaussian and hold for every fixed list.
+Since \(E(0)\) is empty, we obtain
+\[
+        \gamma_n(U)\le C_B p_0\left(qn^{-4}
+                     +\sum_{j<J_r} e^{-512j} M_j\right).
+\]
+Now use \eqref{eq:C7} and the convergent geometric sum.
 \end{proof}
 
 \paragraph{The conditional likelihood.}
@@ -1385,7 +1642,7 @@ The fresh parts are disjoint. Using \(z-\log(1+z)\le z^2/2\) for \(z\ge0\), the 
 entropy of the joint laws of the barrier, seed and history is bounded by
 \begin{equation}\label{eq:C9}
          \frac{32\varepsilon^2}{\nu p_0}\,\mathbb E_0\gamma_n(U)
-                  \le C_B\,\frac{\varepsilon^2 q L^{20}}{n^3}.
+                  \le C_B\,\frac{\varepsilon^2 q L^{16}}{n^3}.
 \end{equation}
 An event of probabilities \(p,q'\) under two laws differs in probability by at most the square
 root of half their relative entropy. Indeed Jensen on the event and its complement bounds
@@ -1394,7 +1651,7 @@ entropy below by the binary one, which is at least \(2(p-q')^2\) by the second d
 
 \subsection{Testing the volumes and passing to polytopes}\label{sec:C.5}
 
-Set \(q=\lfloor c_B n^3/(\varepsilon^2 L^{20})\rfloor\) with \(c_B\) sufficiently small that
+Set \(q=\lfloor c_B n^3/(\varepsilon^2 L^{16})\rfloor\) with \(c_B\) sufficiently small that
 \eqref{eq:C9} is less than \(1/100\). Suppose the worst-case expected number of calls on the
 promised class is at most \(q/100\). Stop the algorithm after \(q\) calls and declare failure
 if necessary, fixing any output on invalid histories. On each promised input this loses
@@ -1452,11 +1709,11 @@ constructions precede the choice of the policy.
 In this section let
 \[
         P=100(\lceil B\rceil+m+5),\qquad s=6P,\qquad
-        c=\sqrt{2000P L},\quad p_c=2\bar\Phi(c),\quad h=4cL^3 .
+        c=\sqrt{2000P L},\quad p_c=2\bar\Phi(c),\quad h=1024 a^2/c .
 \]
 All implicit constants here may depend on \(B,m\). Keep the barrier \eqref{eq:A3}. Use \(s\)
 independent Poisson collections as in \eqref{eq:C1}, collection \(l=1,\ldots,s\) having \(c\)
-in place of \(c_0\) and \(A_l=lh-c\) in place of \(A\). At radius \(r\), a single cut from
+in place of \(c_0\) and \(A_l=lh-c\) in place of \(A\). For \(0<r\le1\), a single cut from
 this collection has violation probability \(p_c W_l(r)\), where
 \[
    z=1/r-1,\qquad t_l=c+lhz,\qquad
@@ -1470,7 +1727,7 @@ All these functions of \(r\) are assigned their limits at zero. Let
                   \quad(j=0,1).
 \end{equation}
 The two experiments use the means \(\Lambda_{jl}\) in \eqref{eq:D2} for the respective Poisson
-counts. Here \(\nu_*\asymp n/L^4\). Although \(\max |a_l|\) is a large constant, all the means
+counts. Here \(\nu_*\asymp n/L^3\). Although \(\max |a_l|\) is a large constant, all the means
 are positive for sufficiently large \(n\).
 
 For now use the Euclidean norm in these constraints. Put
@@ -1498,7 +1755,7 @@ differences to a polynomial of degree less than \(s\). At \(t\ge c\), the absolu
 the \(s\)-th derivative of \(\bar\Phi(t)/\bar\Phi(c)\) is at most \(C_s c^s\). This follows by
 differentiating the Gaussian, using that a fixed polynomial times \(e^{-t^2/2}\) has the
 corresponding absolute bound on this tail, and applying \eqref{eq:A4}. Taylor's formula at
-\(c\) leaves a remainder \(O_s((c h z)^s)=O_s((L^5/n)^s)\), as claimed. It follows that
+\(c\) leaves a remainder \(O_s((c h z)^s)=O_s((L^4/n)^s)\), as claimed. It follows that
 \begin{equation}\label{eq:D4}
           \log(V_0/V_1)=8\varepsilon+O(n^{-4P}),\qquad
                 \|\zeta_0-\zeta_1\|_{\mathrm{TV}}=O(n^{-4P}).
@@ -1530,8 +1787,9 @@ Use \eqref{eq:D5} and a union bound, also controlling the original volume itself
 
 \paragraph{Information before the additional cuts.}
 All estimates of \S\S\ref{sec:C.3}--\ref{sec:C.5} hold on the base polytopes with constants
-depending on \(B,m\). Indeed the interior threshold at \(r<r_0\) is at least \(c+h/a^2=5c\),
-and the angular estimate is unchanged with a sufficiently large constant in place of \(C_8\).
+depending on \(B,m\). Indeed at depth at least \(j\ge0\) the threshold is at least
+\(c+1024j/c\), and the proof of Lemma~\ref{lem:measure} applies with a
+sufficiently large constant in place of \(C_8\).
 The \(s\) Poisson populations may be disclosed with their labels. Their union measures each
 satisfy \eqref{eq:C8} with \(p_c\) in place of \(p_0\), since the barrier and all independent
 data are handled as in \eqref{eq:C7}. On a set of fresh measure \(t\) the entropy cost in
@@ -1637,7 +1895,7 @@ For each of these finitely many degrees the prefactor in absolute value tends to
 since \(H_{v+k-1}\) is monic, \(c\to\infty\) and \eqref{eq:A4} holds. The remaining matrix
 \((l^k)_{0\le k<s,\ 1\le l\le s}\) is a fixed invertible Vandermonde matrix. This proves
 existence and boundedness of the coefficients. Multiply by \(u^\alpha\). The remainder on
-\(x_0\le50P L\) is \(O_{m,P}((1+c^{2m})(C L^5/n)^s)\), by the same differentiation as in
+\(x_0\le50P L\) is \(O_{m,P}((1+c^{2m})(C L^4/n)^s)\), by the same differentiation as in
 \eqref{eq:D3}, bounded by \(n^{-5P}\) for large \(n\). The integral on the complement is
 negligible by the density bound from \S\ref{sec:D.1} and the uniform bound on \(D_{\alpha
 l}\). This proves \eqref{eq:D10}.
@@ -1834,97 +2092,41 @@ especially favorable for that maximum. Instead each hidden Poisson point comes w
 independent random list of linear forms. We can still disclose a point's whole list at its
 first violation. A separate array controls the outer radius.
 
-\subsection{Adjusting the packing estimate}\label{sec:E.1}
-
-We need to vary the shell radius as well as the number of slabs. The same refinement will
-later distinguish points just below and just above radius one in a feasible design.
-
-\begin{lemma}[Packing at a specified radius]\label{lem:layer}
-Fix \(F>0\), \(1\le q\le n^F\), \(1/L\le\theta\le1/100\) and a sufficiently large constant
-\(U_0\) in terms of \(F\). Put
-\[
- a^2=U_0 L/\theta^2,\quad N=\lceil n/(100 a^2\bar\Phi(a))\rceil,
-       \qquad b=a/r_*,\qquad
-       1-(L/100+1)/a^2\le r_*\le 1+ L/a^2.
-\]
-Use the same array of slabs, allowing the full list and projection access of
-Theorem~\ref{thm:B}. Count points that pass a full test of the slabs and have norm at least
-\(r_*\), even outside the unit ball. For separation \(\omega=C_F\sqrt L/a\), one has with
-probability at least \(1-n^{-10}\)
-\begin{equation}\label{eq:E3}
-          M\le C_{F,U_0}\,\frac{q L^4 a^8}{n^2}
-                            \left(\frac{\bar\Phi(a)}{\bar\Phi(b)}\right)^2 .
-\end{equation}
-Here \(C_F\) can be chosen independently of \(U_0\).
-
-\end{lemma}
-\begin{proof}
-We detail the parameter changes to \S\S\ref{sec:A}--\ref{sec:B}. There was no upper bound on
-the points used in individual row tests. The final implication for an accepted direction is
-still \(Z_i\cdot u\le b\). In \eqref{eq:A6}--\eqref{eq:A7} the initial sum is at least
-\[
-       c m'\,n\,\bar\Phi(b)/(a^2\bar\Phi(a))
-\]
-for \(m'=\lceil M/2\rceil\le q\) directions of a maximum packing with \(M>0\), as in
-\S\ref{sec:B.5}. The tail ratio in this last display is at least \(e^{-2a^2(1-r_*)_+}\), by
-\eqref{eq:A4}, since for \(0\le d=1-r_*\le 1/4\) and large \(n\) we have
-\((b^2-a^2)/2+\log(b/a)\le 2a^2d\). Also \(|b^2-a^2|=O(L)\), with absolute implied constant.
-In \eqref{eq:A15} the transverse component bound is \(C_F'\sqrt L\) since \(\log N\le
-a^2/2+2L\) and \(\bar\Phi(\rho(b-C_4\sqrt L/b))\le N^{-1}n^{O_F(1)}\). The longitudinal lower
-bound \(b-C_F'\sqrt L\) is at least \(a/2\) for large \(U_0\). This gives the stated
-separation after normalization.
-
-Use \(k_0=C_0 a^2\) as starting level in \eqref{eq:B9}, with \(C_0\) large enough that
-\(k_0\ge \log(1/\tau)\) and \(k_0\ge 4D_0 L\). In \eqref{eq:A11}, \(1-\beta\) and \(1-\eta^2\)
-in \eqref{eq:A12} are comparable to \(1/a^2\). Take \(K=8k\) at level \(k\), with \(k=k_0\)
-for new rows. Use
-\[
-        J=\lceil C_1 K a^2\rceil,\qquad s=C_2 K a^4 L,\qquad
-                      p=\lceil D_0 L\rceil.
-\]
-Indeed \eqref{eq:A13} has \(a^2\) in place of \(L^3\), the series is bounded using
-\(-\log\beta\ge c/a^2\), and \(J\sqrt{p/(sj)}\le C\sqrt{K/j}\) with the last constant
-arbitrarily small by the choice of \(C_2\). The remaining summable derivative factor \(C
-a^2\sqrt{pK/s}\) can be made as small as needed. The starting precision \(s_0=8C_2 k_0 a^4 L\)
-also satisfies \(s_0\omega^4\gg L\). The estimate \eqref{eq:B3} is unchanged since
-\(\log(1/\delta)=O_{U_0}(\log L)\) there. The larger-charge errors in \eqref{eq:B11} are
-negligible since \(k_0\ge4D_0 L\).
-
-Thus \eqref{eq:B7} and the first line of \eqref{eq:B10} together cost at most \(C(\sqrt{m'q L
-a^6}+m' L a^6)\), and each higher level costs at most \(C\sqrt{m' q L^2 a^4}\) by
-\eqref{eq:B9}. There are \(O_F(L)\) levels. Since \(a^2\le U_0 L^3\), their combined bound
-including the first level is \(C(\sqrt{m' q L^4 a^4}+m' L a^6)\). The initial sum dominates
-\(m' L a^6\) by a factor tending to infinity, since \(a^2(1-r_*)_+\le L/100+1\). Squaring
-and using \(M\le2m'\) gives \eqref{eq:E3}.
-\end{proof}
-
 \subsection{Replacing a norm by a random maximum}\label{sec:E.2}
 
-Use \(P\) from \S\ref{sec:D.1}, now take \(s=20P\), and define
+We choose constants in the following order, uniformly in \(\theta\).
+Fix \(B,m\), then \(P\) from \S\ref{sec:D.1}, \(s=20P\), \(D_*=2000P\)
+and \(F=2B+8\). Choose \(U_0\) for separation and the two-direction
+estimate below, then \(T,W\) for the outer radius and the derivative
+estimates. Choose \(C_9\) in \eqref{eq:E9} last, before setting the lower
+threshold on \(n\). Put
 \[
- D_*=2000P,\quad c^2=D_* L,\qquad
- d=\theta^3/U_0,\qquad H=4/d,\qquad
- \eta=\frac{\theta}{200 D_*sH},\qquad R=1+\eta .
+ \begin{gathered}
+ c^2=D_* L,\qquad a^2=U_0 L/\theta^2,\\
+ H=1024a^2/c^2,\qquad \eta=\frac{\theta}{200 D_*sH},\qquad R=1+\eta .
+ \end{gathered}
 \]
-In \eqref{eq:E3} take \(F=2B+8\) and \(U_0\ge D_*\) sufficiently large that
+Use the \(N\) slabs of Lemma~\ref{lem:layer} with \(U=U_0\).
+Take \(U_0\ge\max(D_*,C(F))\) sufficiently large that
 \[
                    C_F\sqrt L/a\le\theta/(100D_*).
 \]
-Set \(r_*=1-d\). Then \(a^2d=\theta L\le L/100\), as required for \eqref{eq:E3}. Introduce
+The slope \(H\) satisfies \(H c^2=1024 a^2\), as in the layer
+calculation of \S\ref{sec:C.4}. Introduce
 positive \(t,w\) with
 \begin{equation}\label{eq:E4}
-             t^2=T L/\theta^4,\qquad w^2=W L/\theta^4.
+             t^2=T L/\theta^3,\qquad w^2=W L/\theta^3.
 \end{equation}
 The constants \(T,W\) will be sufficiently large in terms only of the preceding fixed
 constants. In particular require \(t^2\ge 100sHc^2,\ \min(t,w)\ge a,\ \min(t^2,w^2)\eta\ge
-10^5D_* L\). These conditions are possible uniformly since \(H=4U_0/\theta^3\). Write
+10^5D_* L\). These conditions are possible uniformly since \(H=1024U_0/(D_*\theta^2)\). Write
 \(Q(z)=2\bar\Phi(z)\) for \(z\ge0\) and \(Q(z)=1\) for \(z<0\).
 
 Besides the \(N\) original slabs, use \(J\) independent Gaussian slabs at threshold \(t\),
 with \(J\asymp n/(t^2 Q(t))\) chosen in \S\ref{sec:E.4}. In a simulation the entire additional
 array may be known to the policy. With probability \(1-o(1)\) its intersection is contained in
 \(R B_n\). To see this, all row norms are at most \(2\sqrt n\) except with probability
-\(e^{-\Omega(n)}\), since \(\log J=O(L^5)\). At any fixed direction the probability that all
+\(e^{-\Omega(n)}\), since \(\log J=O(L^4)\). At any fixed direction the probability that all
 the absolute projections are at most \(t/(1+\eta/2)\) is bounded by
 \[
               \exp\{-J Q(t/(1+\eta/2))\}\le e^{-n^3}
@@ -1984,7 +2186,7 @@ The result is \(l^k\) times the truncated expectation of
 \(\varphi(b_l(0))H_{k-1}(b_l(0))/(\varphi(c)H_{k-1}(c))\).
 For \(k=0\) use the truncated tail ratio. All these expectations can be made arbitrarily close
 to one by taking \(W\) large. Indeed put \(V=w^2|Z-1|\), \(\lambda_*=s H c^2/w^2\). Then
-\(|b_l(0)-c|\le\lambda_* V/c\), with \(\lambda_*\le 4sU_0 D_*/W\). For \(x\ge c/2\) and the
+\(|b_l(0)-c|\le\lambda_* V/c\), with \(\lambda_*\le 1024sU_0/W\). For \(x\ge c/2\) and the
 finitely many orders used, the absolute logarithmic derivatives of \(\varphi(x)H_{k-1}(x)\)
 and \(Q(x)\) are at most \(C_s x\), and the functions are positive and decreasing for large
 \(n\). This follows from \eqref{eq:A4} and the leading terms of the fixed polynomials. For
@@ -2007,7 +2209,7 @@ order \(O_s((Hc^2)^k)\) after the chain rule. Taylor's formula now gives
            \sum_l a_l' \widetilde W_l(z)=1+O(n^{-5P})
                            \quad(|z|\le n^{-1/3}),
 \end{equation}
-since \(Hc^2=O(L^4)\) and \(s=20P\).
+since \(Hc^2=O(L^3)\) and \(s=20P\).
 
 \subsection{Placing the mass near the matching radius}\label{sec:E.4}
 
@@ -2017,7 +2219,7 @@ Use Poisson intensities
                     \qquad \nu=\frac{n}{C_9 H c^2},
 \end{equation}
 where \(C_9\) is sufficiently large depending on \(s\). In particular
-\(\nu\asymp_{B,m}n\theta^3/L\ge c_{B,m}n/L^4\), so these are positive. The following
+\(\nu\asymp_{B,m}n\theta^2/L\ge c_{B,m}n/L^3\), so these are positive. The following
 calculation determines \(J\) in \S\ref{sec:E.2}. For \(y=\log r\le\log R\) write
 \begin{equation}\label{eq:E10}
  \begin{split}
@@ -2064,7 +2266,7 @@ For clarity, put \(z_1=t\sqrt n\,y\). After normalization, the radial probabilit
 z_1^2-|y|)\) and \(\exp(-c_* z_1^2/2+|y|)\). Outside this interval use the tangent lines at
 its endpoints. Their absolute slopes in \(y\) are at least \(c n\), pointing towards the
 maximum, and their heights relative to \(f_j(0)\) are at most \(-c n/t^2\). The corresponding
-tails in \(z_1\) integrate to \(O((t/\sqrt n)e^{-c n/t^2})\). Use \(t^2=O(L^5)\) and the
+tails in \(z_1\) integrate to \(O((t/\sqrt n)e^{-c n/t^2})\). Use \(t^2=O(L^4)\) and the
 uniform bound on the error of \eqref{eq:E10}.
 
 In the rest of \S\ref{sec:E} let \(U_R\) be uniform probability in \(R B_n\), \(V_j\) the
@@ -2083,8 +2285,9 @@ thresholds \(a/R,t/R\). Their log contributions are bounded by
      C\big(N Q(2a/(\sqrt3 R))+J Q(2t/(\sqrt3 R))\big)
                          \le n^{-250P}
 \]
-using \eqref{eq:A4}, \eqref{eq:E4}, \(R\le1.001\), and increasing \(U_0\), if needed, before
-choosing \(T,W\). The single-tail squared terms are smaller up to constants. For each mark
+since \(R\le1.001\) and \(2/(3R^2)-1/2>0.16\). Indeed
+\eqref{eq:A4} bounds the display by \(C n\exp(-0.16a^2)\) using
+\(t\ge a\) and \(a^2\ge2000P L\). The single-tail squared terms are smaller up to constants. For each mark
 outside the two exceptional events \(Z>1+\eta\), simultaneous violation requires the same
 \(Y\) to exceed the absolute threshold \(c(1-2sH\eta)\) in both directions. The
 double-violation bound \(4\bar\Phi(2c(1-2sH\eta)/\sqrt3)\), plus the exception probabilities
@@ -2101,48 +2304,57 @@ public. Intersect them and the provisional ball before testing the hidden barrie
 processing the exact line. Give the entire mark including all \(W_i\) and the collection index
 \(l\) if the constraint is exposed at a passed point or at a barrier chord endpoint. The
 algorithm with ordinary answers can use this information to obtain its required answer. Let
-\(\mathcal X\) be these passed points or endpoints before testing the marks. As in
-\S\ref{sec:C.3} the expected packing count at radius at least \(r_*\) from this set satisfies
+\(\mathcal X\) be these passed points or endpoints before testing the marks. For
+the packing estimate we may fix all data except the \(N\) hidden slabs.
+Use the conditional simulation of \S\ref{sec:C.3} and
+\eqref{eq:depth}, including points above radius one in layer zero.
+With \(i\) now indexing depth, this gives
 \begin{equation}\label{eq:E12}
-                    \mathbb E_0 M\le C q L^4 a^8 n^{-2+4\theta},
+          \mathbb E_0 M_i\le C q\,\mathcal P(a)n^{-2}e^{4i}.
 \end{equation}
-where \eqref{eq:E3} applies with \(a^2d=\theta L\), tail ratio at most \(e^{2a^2d}\) in
-\eqref{eq:E3}, and all data except the \(N\) hidden slabs available for the simulation. The
-conditional calculation of \S\ref{sec:C.3} uses \(O(q)\) lists and projections except with
-probability at most \(n^{-12}\) for the full history. There are at most \(2q\) points on
-exceptional histories.
+As in \eqref{eq:C7} the exceptional probability \(n^{-12}\) in
+the simulation costs at most \(2q n^{-12}\) in this calculation.
 
-For any fixed realized list, consider an independent mark of a particular type \(l\). At all
-locations in the list simultaneously its maxima \(Z\) are at most \(1+\eta\) except with
-probability \(O(q e^{-w^2\eta})\). At radius below \(r_*\) a violation then needs an absolute
-projection of \(Y\) of at least \(4c\), because \(H d=4\). All the other points have
-thresholds at least \(c(1-2sH\eta)\). Cover these points' directions by the maximal packing at
-separation \(\omega\) of \eqref{eq:E3}. Relative to a center the change in a projection of
-\(Y\) at each point is at most \(\theta c/(16D_*)\) except with probability at most
+Consider an independent mark of type \(l\) for a fixed realized list.
+Its maxima \(Z\) at all the points are at most \(1+\eta\) except
+with probability \(O(q e^{-w^2\eta})\) by \eqref{eq:E6}.
+At radius \(0<r\le1\) of depth at least \(i\), the absolute projection
+threshold for \(Y\) on this event is at least
+\[
+                  c(1-2sH\eta)+1024 i/c.
+\]
+The same holds for \(1<r\le R\) with \(i=0\), by the definition
+of \(b_l\). Points deeper than the last layer therefore have total
+cost \(O(qp_c n^{-4})\) by \eqref{eq:A4}. In each layer group the
+directions about a maximal packing at separation \(\omega=C_F\sqrt L/a\).
+Relative to a representative the change in a projection of \(Y\)
+is at most \(\theta c/(16D_*)\) except with probability
 \[
         2\exp\left(-\frac{\theta^2 c^2}{512 D_*^2\omega^2}\right)
                                                  \le p_c n^{-4}
 \]
-per point by the separation choice. Thus the required absolute projection at a center is at
-least \(c(1-\theta/(10D_*))\), whose probability is at most \(p_c n^\theta\) by \eqref{eq:A4}.
-The probability that the mark is exposed anywhere is at most
+per point by the separation choice. Thus the required absolute projection
+at a representative is at least \(c(1-\theta/(10D_*))+1024i/c\).
+Its probability is at most \(p_c n^\theta e^{-512i}\) by \eqref{eq:A4}.
+Consequently the probability of exposure anywhere in the list is at most
 \begin{equation}\label{eq:E13}
-                      p_c n^\theta M+O(q p_c n^{-4}).
+                p_c n^\theta\sum_{i<J_r} e^{-512i}M_i+O(q p_c n^{-4}).
 \end{equation}
-This computation is of the measure of the exposed set in the space of complete marks. In
-particular it remains valid when a query used previously observed lists of Gaussian vectors.
+This is a measure in the space of complete marks, even if the policy used
+previously observed lists of Gaussian vectors.
 
-Apply the disjoint-region calculation of \S\ref{sec:C.4} to each collection with the mark law.
-By \eqref{eq:E9} the relative entropy cost per unit newly exposed probability is at most
-\(C\varepsilon^2/(\nu p_c)\). Therefore \eqref{eq:E12}--\eqref{eq:E13} give total relative
-entropy at most
+Apply the disjoint-region calculation of \S\ref{sec:C.4} to each collection
+with the mark law. By \eqref{eq:E9} the entropy cost per unit newly exposed
+probability is at most \(C\varepsilon^2/(\nu p_c)\). Combining
+\eqref{eq:E12} and \eqref{eq:E13} and using \(\nu\asymp n/a^2\) gives
 \begin{equation}\label{eq:E14}
-                   C \frac{\varepsilon^2 q L^9}{\theta^{11}n^{3-5\theta}}
-                                +o(1).
+     C\frac{\varepsilon^2 q\,a^2\mathcal P(a)}{n^{3-\theta}}
+       +O(\varepsilon^2 q L^3/n^5),\qquad
+     a^2\mathcal P(a)\asymp
+            \frac{L^6}{\theta^{10}}+\frac{L^7}{\theta^8}
 \end{equation}
-The term from \(q p_c n^{-4}\) here is bounded by \(C\varepsilon^2 q L^4 n^{-5}\). We use the
-estimate with \(q\le n^3/\varepsilon^2\), which makes that term \(o(1)\). We kept the looser
-polynomial cap in the packing estimate to allow the line simulation.
+as an upper bound on relative entropy. The error is \(o(1)\) for the
+caps \(q\le n^3/\varepsilon^2\) used below.
 
 This proves the information bound on the base inputs, whose logs of the two expected volumes
 differ by \(8\varepsilon+O(n^{-4P})\) in the sense of \eqref{eq:D4} and whose realized volumes
@@ -2155,7 +2367,7 @@ moments while keeping the facet bound.
 We specify all changes to the exact adjustment in \S\ref{sec:D}. The base bodies now have
 radii at most \(R\), and the adjustable cuts will be ordinary slabs. We continue using
 \(\mathcal I,d_{\mathrm{mom}}=|\mathcal I|,X\) from \S\ref{sec:D.2}, writing
-\(d_{\mathrm{mom}}\) for its dimension to distinguish it from \(1-r_*\) in \S\ref{sec:E.2}.
+\(d_{\mathrm{mom}}\) for its dimension for the number of adjustable coordinates.
 
 First, \eqref{eq:D7} holds with \(\zeta=\zeta_0\) as defined after \eqref{eq:E11}. Indeed
 \(w_1=(t\sqrt n/2)(1-r^2)\) has density bounded below on \([0,1/2]\), by the density estimate
@@ -2182,7 +2394,7 @@ The norm cutoff error is still exponentially small before division by \(p_l\ge\e
 L^3)\), so the displayed error remains valid. On the full ball of radius \(R\), \(|D_{\alpha
 l}^*|,W_l^*\le n^{1/4}\) for large \(n\). In fact \eqref{eq:A4} and Gaussian decay allow the
 factor \(e^{2s a^2\eta}\) times a fixed polynomial in \(a\), and \(2s
-a^2\eta/L=\theta^2/(400D_*)<1/10\).
+a^2\eta/L=\theta/102400<1/10\).
 
 To obtain the counterpart of \eqref{eq:D10}, let \(v_0=|\alpha|\) and match derivatives at
 \(z=1/r-1=0\) as in \S\ref{sec:D.3}. The coefficient matrix of Taylor orders \(0\le k<s\),
@@ -2236,11 +2448,11 @@ gives exact isotropy.
 
 Finally, the number of primary Poisson points is polynomial with probability \(1-o(1)\), since
 the total mean is \(n^{O_{B,m}(1)}\). For example, allow \(n\) times that mean plus one. Both
-\(N,J\) and \(M_0\) from \S\ref{sec:E.2} are at most \(\exp(O_{B,m}(L/\theta^4))\), and the
+\(N,J\) and \(M_0\) from \S\ref{sec:E.2} are at most \(\exp(O_{B,m}(L/\theta^3))\), and the
 additional \(M_l\) are at most \(\exp(O_{B,m}(L/\theta^2))\) by \eqref{eq:A4}. Counting the
 inequalities in \eqref{eq:E5} proves \eqref{eq:E1} on this event. All row norms are at most
 \(2\sqrt n\) with probability \(1-o(1)\) by exponential Markov and
-\(\log(\#\text{rows})=O_{B,m}(L^5)\) on the count event. This gives an inner ball of radius
+\(\log(\#\text{rows})=O_{B,m}(L^4)\) on the count event. This gives an inner ball of radius
 \(a/(4\sqrt n)\) also for \eqref{eq:E5}, since \(t,w\ge a\), \(lHc\ge a\), and the two terms
 on this ball are bounded by \(a/2\) and \((lH-1)c\,a/(2w)\). Every adjustable threshold
 \(c_l\) is at least \(a\), so this same ball fits inside the remaining slabs, including
@@ -2255,9 +2467,9 @@ probability of any failure in the coupling or in the promised geometry is \(o(1)
 two base histories with a constant excess over chance, contradicting \eqref{eq:E14}. This
 proves Theorem~\ref{thm:D}.\hfill\(\square\)
 
-For a fixed power saving \(\delta\) choose \(\theta=\min(1/100,\delta/10)\) for all
-sufficiently large \(n\), so \(5\theta<\delta\). At the other endpoint \(\theta=1/L\),
-\(n^{5\theta}=e^5\). These choices give the stated consequences.
+For a fixed power saving \(\delta\) choose \(\theta=\min(1/100,\delta/2)\) for all
+sufficiently large \(n\), so \(\theta<\delta\). At the other endpoint \(\theta=1/L\),
+\(n^\theta=e\). These choices give the stated consequences.
 
 \section{Realizing a second moment by feasible points}\label{sec:F}
 
@@ -2355,7 +2567,7 @@ This also holds for an empty set.
 Fix a policy with a cap \(L\le q\le n^4\) on calls, including the checks of its compressed
 list. With probability \(1-o(1)\), if its compressed output is feasible then
 \begin{equation}\label{eq:F5}
-                  M_j\le C_m q\,L^8e^{-j}/n^2
+                  M_j\le C_m q\,L^6e^{-j}/n^2
                           \qquad (0\le j<J_1),
 \end{equation}
 where the constant is independent of the policy. To see this run the policy on the base law
@@ -2367,7 +2579,7 @@ total outside the stated exceptional event. An individual membership check after
 can be simulated as an ordinary full test and the marks checked separately. A feasibility
 success thus supplies a full pass for every compressed point. Apply \eqref{eq:E3} with
 \(F=10\) (or any larger fixed value used when choosing \(U_0\)) at each \(r_j\) and take a
-union bound. For \(j=0\) the tail quotient in \eqref{eq:E3} is at most \(e^2\). For \(j\ge1\),
+union bound. Here \(\mathcal P(a)=O_m(L^6)\). For \(j=0\) the tail quotient in \eqref{eq:E3} is at most \(e^2\). For \(j\ge1\),
 \eqref{eq:A4} gives
 \[
       \log\frac{\bar\Phi(a/r_j)}{\bar\Phi(a)}
@@ -2385,12 +2597,12 @@ Finally the pointwise bound by a sum of increments of squared radii yields
 Thus \(\sum_j p_{\ge j}\ge1/2\) for large \(n\). Equations \eqref{eq:F4}--\eqref{eq:F5} bound
 this sum above by
 \[
-             C_m q L^8/n^3
+             C_m q L^6/n^3
                     + O_m((\log L)^{3/2}/\sqrt L).
 \]
 The exponential price of the larger radii makes the first term a convergent sum over the
-levels. The resulting contradiction for small enough \(q L^8/n^3\) proves the capped-cost
-claim. Truncation by Markov as in \S\ref{sec:C.5}, using \(O(n^2)=o(n^3/L^8)\) extra checks
+levels. The resulting contradiction for small enough \(q L^6/n^3\) proves the capped-cost
+claim. Truncation by Markov as in \S\ref{sec:C.5}, using \(O(n^2)=o(n^3/L^6)\) extra checks
 and absorbing the exceptional inputs, proves Theorem~\ref{thm:E}.\hfill\(\square\)
 
 \paragraph{The role of feasibility.}
@@ -2482,33 +2694,44 @@ In \S\S\ref{sec:G.2}--\ref{sec:G.3} fix a regular list. Let \(q'\le n^F\), \(F=2
 budget for lists and a separate budget for projections as in Theorem~\ref{thm:B}. Write
 \(\mathcal U=\{\pm x_i/\|x_i\|:1\le i\le b_s\}\). For any unit direction \(v\), let
 \(d(v)=\operatorname{dist}(v,\mathcal U)\), taking this distance infinite for the empty list.
-Call a passed point in the shell remote if \(d(v)\ge 20/a\). With probability at least
-\(1-n^{-9}\), the packing number of these points at separation \(\omega=C_{F,D}/L\) satisfies
+Call a passed point \(rv\), \(0<r\le1\), remote if
+\[
+                d(v)\ge 20/a,\qquad 1/r-1\le d(v)/a .
+\]
+This includes all such points when there are no sites. The radial condition
+ensures that a site cannot explain away the initial signed test at a
+remote point. Points failing that condition will be handled by the slope
+of the Poisson cuts. For depth layer \(j\) as in \eqref{eq:depth}, let
+\(M_{\mathrm{far},j}\) count a maximum packing of remote points at
+separation \(C_{F,D}/L\). With probability at least \(1-n^{-9}\),
+simultaneously for \(0\le j<J_r\),
 \begin{equation}\label{eq:G3}
-                           M_{\mathrm{far}}\le C q' L^{16}/n^2.
+             M_{\mathrm{far},j}\le C q' L^{13} n^{-2}e^{4j}.
 \end{equation}
 
-We check the initial and conditional estimates needed in Theorem~\ref{thm:B}. The initial law
-is \(\gamma_n\) conditioned on the convex set \(\mathcal A\), which has measure at least \(1-2
-b_s\bar\Phi(a)=1-o(1)\). All subsequent cells are still Gaussian restrictions of the same form
-used there. Omitted tests in \S\ref{sec:B.1} now cost at most \(\tau/\gamma_n(\mathcal A)\) in
-initial probability, enough for the same conclusions. The rest of the argument is unchanged
-once the lower bound on the initial sum holds for every remote direction.
+To apply Lemma~\ref{lem:layer}, start the rows in the Gaussian law
+restricted to \(\mathcal A\), a convex set of measure at least
+\(1-2 b_s\bar\Phi(a)=1-o(1)\). Omitted tests now cost at most
+\(\tau/\gamma_n(\mathcal A)\) in initial probability. It remains to
+check the initial signed sum at \(b=a/(1-(j+1)/a^2)\).
 
-Put \(b=a/r_0\) as in \S\ref{sec:A.1}. By \eqref{eq:A6}, restricting to \(\mathcal A\) loses at most
+By \eqref{eq:A6}, restricting to \(\mathcal A\) loses at most
+\(\sum_{u\in\mathcal U}\Pr(Z\cdot v>b,\ Z\cdot u>a)\) in the
+unnormalized signed expectation. For \(z=\|u-v\|\), a summand is at most
+\(\bar\Phi(2a/\sqrt{4-z^2})\le\bar\Phi(a)e^{-a^2z^2/8}\) by addition
+and \eqref{eq:A4}, with zero at \(z=2\). At most one signed axis has
+\(z<1/3\). For this axis \(az\ge\max(20,j)\), since
+\(j\le a^2(1-r)\le a d(v)\). Its cost divided by \(\bar\Phi(b)\)
+is at most
 \[
-                  \sum_{u\in\mathcal U}
-                          \Pr(Z\cdot v>b,\ Z\cdot u>a)
+            \exp\{2(j+1)-\max(400,j^2)/8\}\le e^{-8},
 \]
-from the unnormalized initial value. For \(\|u-v\|=z\) the summand is at most
-\(\bar\Phi(2a/\sqrt{4-z^2})\le\bar\Phi(a)e^{-a^2 z^2/8}\), by addition and \eqref{eq:A4}, with
-zero at \(z=2\). The axes in \(\mathcal U\) have pairwise distances at least one. At most one
-can have \(z<1/3\), and it costs at most \(e^{-50}\bar\Phi(a)\). All the others together cost
-\(o(\bar\Phi(a))\). By \eqref{eq:A7}, \(b^2-a^2\to2\) and \eqref{eq:A4}, the initial value
-divided by \(\bar\Phi(a)\) tends to \(2\sqrt{\pi}\,e^{-4}/(3\sqrt2)>10^{-4}\). Thus the
-initial sum remains bounded below by a constant times the original one. This proves
-\eqref{eq:G3}. In particular this argument allows many sites without a loss proportional to
-their number in the remote estimate.
+using the tail ratio in Lemma~\ref{lem:layer}. All other axes together
+cost \(o(\bar\Phi(b))\), since \(a^2=L^3\). In \eqref{eq:A7} the
+unrestricted expectation divided by \(\bar\Phi(b)\) tends uniformly to
+\(2\sqrt\pi\,e^{-3}/(3\sqrt2)>10^{-2}\). Thus the lower bound for
+the initial sum is preserved up to a constant. A union bound over the
+layers proves \eqref{eq:G3}.
 
 \subsection{A bound for the departure from each site}\label{sec:G.3}
 
@@ -2527,7 +2750,7 @@ For each fixed regular list and each strategy with the stated budgets, the follo
 with conditional probability at least \(1-n^{-9}\),
 \begin{equation}\label{eq:G5}
                          \sum_{u\in\mathcal U} d_u^2
-                                    \le C q' L^8/n^2 .
+                                    \le C q' L^7/n^2 .
 \end{equation}
 Only full tests count in this estimate.
 \end{lemma}
@@ -2617,17 +2840,9 @@ initial cap is \(\lceil C' h H_d\rceil\) intervals, and the cap at each higher l
 \(\lfloor C q'L/k\rfloor\) by \eqref{eq:G8}, since each visited row there has accumulated at
 least \(k-1\) in charges. Ignore excess intervals even on exceptional histories. There are
 \(O_{F,D}(L)\) levels with positive caps. For each label choose coordinates on its transverse
-space and use a single noisy unit direction in this space for every row of that label. At
-level \(k\) take
-\[
-       K=8k,\qquad J=\lceil C_1 K\rceil,\quad
-                    s=C_2 K L,\quad p=\lceil D_0 L\rceil .
-\]
-These are the parameters of \eqref{eq:A11} for a constant \(b\). Indeed \(1-\beta\) is a
-positive constant, the right side in \eqref{eq:A13} becomes \(R_*\sqrt{j!}(C\sqrt K)^j\), and
-the two dimensionless bounds for the series are \(C J\sqrt{p/(sj)}\le c_3\sqrt{K/j}\) and
-\(C\sqrt{pK/s}\le1/300\). They hold by first taking \(C_1\) large and then \(C_2\) large. All
-constants may depend on 50.
+space and use a single noisy unit direction in this space for every row of that label. At level \(k\) take
+\(K=8k\), \(b=50\), \(s=C_2 K A_b L\) and the degree from
+Lemma~\ref{lem:noisy}. In particular \(A_b\) is an absolute constant.
 
 Use the interval rule including the predictable correction in \S\ref{sec:B.4}, with the
 label's noisy vector in place of \(W_{j_i}\). At fixed arguments the product in \eqref{eq:B5}
@@ -2635,15 +2850,18 @@ remains a martingale since only one row has an update at a time. The prior on th
 arguments uses independent centered Gaussians of precision \(s\), and the cost of shifting
 them to the target directions is \(hs/2\). In \eqref{eq:B6} replace \(D_0 L\) in the Markov
 threshold and choice of \(\lambda\) by \(C_{12}hL\) for \(C_{12}>D+50\). There are at most
-\((2n^D)^h\) choices of the label set. Taking a union bound over those choices, all \(h\) and
-the levels yields, simultaneously over all allowed shifts, a bound on the absolute expected
-sum of the interval martingales of
+\((2n^D)^h\) choices of the label set. As in \eqref{eq:B10}, include
+all dyadic caps up to the prescribed cap at each higher level, taking the
+least one covering the actual count \(\mathcal N_k\). A union bound over label
+sets, \(h\), levels and caps gives, with failure probability \(O(n^{-25})\),
+bounds on the absolute expected martingale sums under all shifts of
 \begin{equation}\label{eq:G9}
            C h L\sqrt{H_d}\quad\text{at the first level},\qquad
-           C\sqrt{h q'}\,L\quad\text{at each later level}.
+           C\sqrt{h \mathcal N_k k L}\quad\text{at a higher level}.
 \end{equation}
-Here the expectations integrate only the argument noise. The failure probability over the
-history is \(O(n^{-25})\).
+These expectations integrate only the argument noise. As in \eqref{eq:budget},
+\(\sum_{k>k_0} k \mathcal N_k\le C q'L\) by \eqref{eq:G8}. Hence the higher
+levels together cost at most \(C L^{3/2}\sqrt{h q'}\) by Cauchy--Schwarz.
 
 To verify that the bounded interval rule gives the desired change, first fix a history
 satisfying \eqref{eq:G8}. For each visited row \(2I\le4k\) before its updates, and
@@ -2654,7 +2872,7 @@ and realized endpoint polynomial exceeds three in absolute value with probabilit
 \(O(n^{-D_0})\) by \eqref{eq:B8}. Summing over all observations and using Markov for the
 corrections bounds the chance of any stop by \(O(n^{C_{D,F}-D_0/2})\) under the shifted list,
 for \emph{each} choice of labels and directions. By the same Cauchy--Schwarz estimate as after
-\eqref{eq:B11}, the cost of stops, the sum of the corrections and the bias \(2e^{-K}\) per
+\eqref{eq:B11}, the cost of stops, the sum of the corrections and the bias \(2n^{-D_0}\) per
 interval together are \(o(1)\) uniformly. This comparison does not use a union bound on
 sampled noisy arguments for different targets. Consequently \eqref{eq:G9} controls the true
 signed test changes through the end of the transcript, up to this error.
@@ -2667,13 +2885,13 @@ a function bounded by one by \(o(1)\). At the end every row for every used label
 \(h>0\),
 \[
                c h H_d\le C h L\sqrt{H_d}
-                              +C L^2\sqrt{h q'}+o(1).
+                              +C L^{3/2}\sqrt{h q'}+o(1).
 \]
 The constant \(C_{10}\) defining \(d_0\) may be chosen after all constants in this inequality,
 since the count comparisons were uniform over \(0<d<20/a\). With this choice \(H_d\ge C_{10}
 L^2\) absorbs the first term, giving
 \[
-                       h d^2\le C q' L^4 a^2/n^2 .
+                       h d^2\le C q' L^3 a^2/n^2 .
 \]
 If no label is used the same estimate is trivial. Sum over \(O(L)\) scales, allowing a factor
 four for the dyadic intervals. Here we count all full passes, at most two per list and
@@ -2686,15 +2904,16 @@ Lemma~\ref{lem:departures}.\hfill\(\square\)
 Simulate the base histories with a cap \(L\le q\le n^3/\varepsilon^2\) on calls, as in
 \S\ref{sec:C.4}, giving the common exact moments. The sites are the same initial data in both
 laws after \S\ref{sec:G.1}. For lines use the conditional calculation of \S\ref{sec:C.3} with
-the product law from \S\ref{sec:G.1}. We can use \(q'=C q\) lists and projections in the
+the product law from \S\ref{sec:G.1}, retaining the full internal record
+after each call. We can use \(q'=C q\) lists and projections in the
 estimates \eqref{eq:G3} and \eqref{eq:G5}, with failure probability at most \(n^{-9}\) from
 the simulation. As before one can fix all marks to apply those estimates, by conditional
 independence. We evaluate the probability of exposing a fresh mark over the space of possible
 marks. The list of passed points or nonempty chord endpoints has at most \(2q\) members. Only
 these locations are used for exposing marks.
 
-Fix a collection \(l\) of \S\ref{sec:D} and write \(h=4cL^3\) as in \S\ref{sec:D.1}. For a
-unit direction \(v\) and radius \(r\), exposing a previously unobserved vector \(Y\) needs
+Fix a collection \(l\) of \S\ref{sec:D} and write \(h=1024 a^2/c\) as in \S\ref{sec:D.1}. For a
+unit direction \(v\) and \(0<r\le1\), exposing a previously unobserved vector \(Y\) needs
 \[
             |Y\cdot v|> c+lh(1/r-1).
 \]
@@ -2708,17 +2927,25 @@ direction, regularity gives
 This restriction is on the domain of the Poisson intensity measure. There is no conditioning
 factor in that measure.
 
-As in \S\ref{sec:C.4} the points below radius \(r_0\) have union measure at most \(C q p_c
-n^{-4}\). The remote points in the shell cost at most \(C p_c M_{\mathrm{far}}+C q p_c
-n^{-4}\). Consider the remaining points nearest to \(u\). Apart from a set of measure at most
-\(C q p_c n^{-4}\) over the entire list, at all these points
+Points deeper than \(J_r\) in the variable \(a^2(1-r)\) cost
+\(O(q p_c n^{-4})\) by the depth estimate of \S\ref{sec:C.4}.
+For remote points in the layers the same proof bounds the cost by
 \[
-                      |Y\cdot(v-u)|\le C_{13}\sqrt L\,d(v).
+        C p_c\left(\sum_{j<J_r} e^{-512j}M_{\mathrm{far},j}
+                            +q n^{-4}\right).
 \]
-This is the Gaussian tail bound for the fixed list in the calculation of the union measure. If
-\(d(v)\ge d_0\) and \eqref{eq:G4} fails, the increase of threshold is too large for exposure.
-In fact \(z_u\le d(v)/(2a)\) for large \(n\), and \(lh\,d(v)/(2a)>C_{13}\sqrt L\,d(v)\).
-Hence, including the points with \(d(v)<d_0\) and those with \(v=u\), exposure requires
+Assign each remaining positive-radius point to a nearest signed axis \(u\),
+breaking ties by index. Outside a set of measure at most \(C q p_c n^{-4}\),
+all these points satisfy
+\[
+                      |Y\cdot(v-u)|\le C_{13}\sqrt L\,d(v)
+\]
+by the Gaussian tail bound for the fixed list. When \(d(v)\ge d_0\)
+and \(1/r-1>d(v)/a\), exposure is impossible there, even at a large
+angular distance. Indeed \(z_u\le d(v)/(2a)\) for large \(n\), and
+\(lh/(2a)=512 l a/c>C_{13}\sqrt L\). Thus the only remaining points
+either have \(d(v)<d_0\), including \(v=u\), or satisfy \eqref{eq:G4}.
+By \eqref{eq:G10} exposure requires
 \[
              c-C_{13}\sqrt L\,(d_0+d_u)<|Y\cdot u|
                                           \le c+lh\,z_u .
@@ -2726,14 +2953,15 @@ Hence, including the points with \(d(v)<d_0\) and those with \(v=u\), exposure r
 Since \(d_u\le20/a\), the Gaussian density in this interval is at most \(C\varphi(c)\), by
 \(c\sqrt L/a=O(L^{-1/2})\). The probability is therefore at most
 \begin{equation}\label{eq:G11}
-             C p_c\big(L d_u+L^5/n\big)
+             C p_c\big(L d_u+L^{9/2}/n\big)
 \end{equation}
-by \eqref{eq:A4}, \(d_0=C_{10}aL^2/n\), and \eqref{eq:G10}.
+by \eqref{eq:A4}, \(L d_0=C_{10}L^{9/2}/n\) and
+\(c l h z_u=O(L^4/n)\) from \eqref{eq:G10}.
 
 At most \(2\min(b_s,q)\) signed axes can have a point from the list assigned to them. By
 \eqref{eq:G5} and Cauchy--Schwarz, the sum of \eqref{eq:G11} over these axes is at most
 \[
-             C p_c\, L^5\sqrt{q\min(b_s,q)}/n .
+             C p_c\, L^{9/2}\sqrt{q\min(b_s,q)}/n .
 \]
 The estimate uses the \(d_u\) of the full simulation, which only increases the bound. On the
 exceptional histories we can bound the entire measure by \(2q p_c\), regardless of how the
@@ -2741,20 +2969,20 @@ policy chose its points. Combining \eqref{eq:G3}, \eqref{eq:G5} and the interior
 expected measure of the exposed region in each collection, restricted to the still possible
 marks after the sites, is at most
 \[
-       C p_c\left(\frac{q L^{16}}{n^2}
-              +\frac{L^5}{n}\sqrt{q\min(b_s,q)}\right).
+       C p_c\left(\frac{q L^{13}}{n^2}
+              +\frac{L^{9/2}}{n}\sqrt{q\min(b_s,q)}\right).
 \]
 The disjoint-region calculation of \S\ref{sec:C.4} and \S\ref{sec:D.1} thus bounds the
 relative entropy between the two simulated experiments by
 \begin{equation}\label{eq:G12}
         C\varepsilon^2\left(
-             \frac{q L^{20}}{n^3}
-           + \frac{L^9}{n^2}\sqrt{q\min(b_s,q)}\right).
+             \frac{q L^{16}}{n^3}
+           + \frac{L^{15/2}}{n^2}\sqrt{q\min(b_s,q)}\right).
 \end{equation}
 We have used the same law for the sites and the conditional barrier in the comparison. These
 variables give zero initial contribution.
 
-If \(q\) is at most a small constant times \(n^2/(\varepsilon^2 L^9)\), the first term tends
+If \(q\) is at most a small constant times \(n^2/(\varepsilon^2 L^{15/2})\), the first term tends
 to zero and the second is small by \(\min(b_s,q)\le q\). If \(q\) is at most a small constant
 times the inner minimum of \eqref{eq:G1}, use \(\min(b_s,q)\le b_s\) instead. Thus throughout
 the claimed range the entropy can be made less than \(1/100\). All changes in the joint
@@ -2883,7 +3111,8 @@ there come from the public constraints, the disclosed marks, and the disclosed b
 almost surely. Here are the details for an adaptive policy.
 
 \begin{itemize}
-\item Conditional on the simulated history, a barrier row that has not been disclosed has a
+\item Conditional on the full internal record \(\mathcal H_t^{\rm sim}\)
+through the chord calculation, an undisclosed barrier row has a
 Lebesgue density. Conditional on all measured values and test results, a disclosed row with a
 residual space of dimension at least two has a surface density there. For the tie test the
 endpoint is a fixed vector at this history, computed without any further access. In the first
@@ -2927,14 +3156,14 @@ capped at \(b_*\) on all histories. For \(L\le b_*\le n^3/u^2\), except with pro
 most \(n^{-12}\) over the joint simulation, the numbers of first-failure lists, length
 disclosures and projections are each \(O(b_*)\). This follows by the last estimate of
 \S\ref{sec:C.3} with at most \(b_*\) calls. Theorem~\ref{thm:B} with \S\ref{sec:H.1} now gives
-\eqref{eq:C7} with \(q L^{16}\) replaced by \(C b_*L^{16}\). All information about the Poisson
+\eqref{eq:C7} with \(q L^{13}\) replaced by \(C b_*L^{13}\). All information about the Poisson
 populations given by the new responses is a function of the exposed marks, the seed and the
 barrier, the same data as in the proof of \eqref{eq:C9}. In particular one must condition on
 the barrier to compute the likelihood, and one must apply the packing bound \emph{without}
 making that array available to the policy. The same two uses of independence as in
 \S\ref{sec:C.4} give entropy at most
 \[
-                             C u^2 b_* L^{20}/n^3 .
+                             C u^2 b_* L^{16}/n^3 .
 \]
 For the exact moment adjustment a fresh full cut is almost surely never exactly tight at a
 simulated endpoint, conditionally on the base and the seed. A weaker fractional cut cannot be
@@ -2943,11 +3172,72 @@ tight there if the full cut passes strictly. Thus the same \(o(1)\) coupling err
 Theorem~\ref{thm:G} by the earlier testing argument and \(J\le 2kQ\), and more generally
 \begin{equation}\label{eq:H5}
               \sup_K\mathbb E_K[Q+J]
-                              =\Omega_{B,m}(n^3/(u^2 L^{20}))
+                              =\Omega_{B,m}(n^3/(u^2 L^{16}))
 \end{equation}
 for unrestricted allocation of the measurements. To pass to the expectation, cap this combined
 cost and use Markov as in \S\ref{sec:C.5}. In \eqref{eq:H5} and below \(Q,J\) inside
 expectations denote actual counts.
+
+\begin{theorem}[Samples and normal measurements together]\label{thm:joint}
+Under the promises of Theorem~\ref{thm:F}, allow also the supporting normal
+observations of Theorem~\ref{thm:G}, with unrestricted adaptive allocation
+of scalar products. The lower bound \eqref{eq:G1} holds for
+\(\sup_K\mathbb E_K[Q+J]\). In particular, with at most \(k\) products
+per endpoint the call bound is \eqref{eq:G1} divided by \(1+2k\).
+\end{theorem}
+\begin{proof}
+Make the change of sample law in \S\ref{sec:G.1} first. Conditional on the
+regular list, the barrier has independent rows with densities and the
+unobserved marks have restricted continuous intensity. The preceding
+simulation and tie tests therefore apply, including the coupling of the
+adjustable rows. The number of lists and projections is \(O(b_*)\) with
+the same exceptional probability when \(Q+J\le b_*\). Here we condition on the regular list
+and use the full simulator record of \S\ref{sec:C.3} for the row updates.
+For the remote estimate \eqref{eq:G3}, apply \S\ref{sec:H.1} to rows starting in
+\(\mathcal A\). Selection still precedes observation of length, and the
+cell at disclosure still has Gaussian mass at least \(\tau\).
+
+For departures we give more information at the start of the analysis of
+each scale in \S\ref{sec:G.3.1}. In addition to the labels, the axial
+coordinates and the null rows, give the residual radius of every labeled
+row. This determines every original row length. We check that, except
+with probability \(O(n^{-25})\) per scale, in residual dimension \(h=n-1\)
+all these rows start with
+\[
+    |r/\sqrt h-1|\le n^{-1/4},\qquad f_h(r)\ge n^{-C},\qquad
+    \alpha(r)\ge1-e^{-c L^3}.
+\]
+Here \(\alpha(r)\) is the fraction of the sphere passing the other
+inequalities of \eqref{eq:G6}. Before imposing them, the first failure
+probability is \(e^{-\Omega(\sqrt n)}\) by exponential Markov for
+\(\|G\|^2\) at parameters \(\pm n^{-1/4}/4\). On \([0,2\sqrt n]\)
+the probability of \(f_h(r)<n^{-C}\) is at most \(2\sqrt n\,n^{-C}\).
+The mean of \(1-\alpha(r)\) is \(e^{-\Omega(L^3)}\) by
+\S\ref{sec:G.3.1}, so Markov applies with a smaller \(c>0\).
+Conditioning on the other inequalities multiplies these bounds by at
+most two. Choose \(C\) large enough for the polynomial count of labeled
+rows and take a union bound.
+
+At such radii the initial cost \eqref{eq:H3} is \(O(L)\) for the
+transverse vector, with \(b=50\). Its initial signed expectation in
+every transverse direction is bounded below by a positive constant.
+Indeed a coordinate of the unrestricted sphere has the law of
+\(rG_1/\|G\|\), which converges to a standard Gaussian uniformly over
+the stated range of \(r\) when tested against the bounded continuous
+function in \eqref{eq:A6}. The restriction changes its expectation
+by \(o(1)\), and \eqref{eq:A7} is positive at \(b=50\).
+The remaining row laws are conditionally independent. Enlarge
+\(C_{11}\) so that \(k_0\) in \eqref{eq:G8} is at least twice each
+initial cost. The binary and spherical projection estimates of
+\S\ref{sec:H.1} give \eqref{eq:G8} for subsequent charges, with no
+length charge. Visiting a higher level still costs at least half its
+value in increments. Hence \eqref{eq:G9} and the proof of
+Lemma~\ref{lem:departures} apply unchanged. Nothing in this argument
+requires the auxiliary initial data to be available for estimating volume.
+
+Use \eqref{eq:G12} with \(b_*\) in place of \(q\). The same truncation
+and testing argument proves the assertion.
+\end{proof}
 
 \subsection{Detecting a shift by centering or a second moment}\label{sec:H.3}
 
@@ -3292,125 +3582,77 @@ measurements of the chosen normal. A nonlinear encoding of the whole vector in o
 would fall outside it.
 
 \section*{Author contributions and use of AI}
-Qian Peng and Peiwei Wu conceived the research program, formulated the proof strategy, reviewed the manuscript, and take full responsibility for its content. AI assistants (Antigravity and Codex) contributed to proof exploration, verification scripting, and manuscript preparation and editing.
+Qian Peng and Peiwei Wu conceived the research program, shaped the framework and proof strategy, and take responsibility for the content of the paper. AI assistants (Antigravity and Codex) contributed to proof exploration, verification scripting, and manuscript drafting.
 
-\clearpage
 \appendix
-\section{Finite diagnostic checks}\label{app:checks}
+\section{Scope of the finite checks}\label{app:checks}
 
-The following paragraphs describe the ten routines in \texttt{verify.py} in execution order.
-They use only the Python standard library. Exact checks concern rational identities and finite
-enumerations. Quadrature and floating-point comparisons are numerical diagnostics. The proofs
-of all seven theorems, including the uniform asymptotic estimates and adaptive oracle
-reductions, are analytic.
+All eight theorems are proved analytically. The companion script
+\texttt{verify.py} tests selected identities and finite examples. This
+appendix describes which steps those examples illuminate.
 
-\paragraph{Gaussian polynomials.}
-There are 121 exact scalar Hermite inner products and 24 bivariate examples of degrees
-\(2,4,6,8\) checking the translation in \eqref{eq:A10}, its mean and second moment. For
-\eqref{eq:A12} the script compares expansion in two cross covariances with an independent
-six-variable Gaussian pairing recursion. It makes 120 evaluations of orders zero through four
-with a rational smoothing split
-\((\rho=\delta=3/5,\ \eta^2=16/25,\ \theta=15/16)\).
-Here the code's \(\rho,\delta\) denote the cross-covariance coefficient and kernel noise
-scale, called \(\beta,\alpha\) in \eqref{eq:A12}. The split satisfies \(\eta^2\theta=\rho\)
-and \(\eta^2+\delta^2=1\). Eight evaluations have order zero. The observables are polynomials.
-Section~\ref{sec:A} handles bounded observables, tensor estimates and truncation.
+\paragraph{Directional estimates.}
+Rational Hermite inner products and bivariate polynomial examples test
+the translation, mean and second moment in \eqref{eq:A10}. There are
+two independent ways to compute the elementary derivatives used in the proof of
+Lemma~\ref{lem:noisy}. For a scalar factor of the exponential in
+\eqref{eq:A9}, remove its value at the center and write \(z=it\beta\).
+The quotient at displacement \(v\) in one coordinate is
+\[
+               \exp(z(x-zu)v-z^2v^2/2).
+\]
+The script compares its derivatives by a recurrence and by translating
+the Hermite polynomial at \(x\), using rational specializations of the
+formal variable \(z\). It also compares differentiation in Gaussian
+cross covariances with a pairing recursion for polynomial observables.
+Quadrature tests the signed response and the initial integral.
+The frequency cutoff, tensor bounds and choice of moments for arbitrary
+orders are analytic.
 
-\paragraph{Discrete transcripts.}
-Eight problems with three rows, five atoms per row and five queries yield 156 product leaves.
-Of these, 86 have positive discrepancy mass and 138 have both several reported failures and a
-later refinement. The finite model also allows rare subsequent outcomes to be omitted.
-Enumeration checks the product sets, their masses, the discrepancy bound and the mean-one
-interval product exactly. The latter uses \(\lambda=1/32\). At 128 leaves at least one first
-failure was reported without performing a test. Only performed first failures enter the
-compensator for \eqref{eq:B4}. Testing each tree at \(\lambda=-0.01\) and \(0.01\) gives
-16 numerical exponential tests. There are also 240 numerical one-step comparisons and
-four tests of the entropy inequality on a three-point space.
-
-\paragraph{Radial and Poisson calculations.}
-The script evaluates 24 pairs of radial normalizers and second moments, 12 log-volume gaps and
-20 two-direction Gaussian integrals numerically. For each of 18 Poisson laws there are two
-random counts, truncated at 40. The first count modulo three determines the second region's
-fresh mass. A repeat of the first region would return its first count deterministically. The
-script represents that repeat only by adding the first mass a second time to a deliberately
-excessive comparison charge. It checks the likelihood cost against the mass of the union.
-There are also 1,323 rational tests of the angular inclusion at fixed thresholds.
-
-\paragraph{Signed tests, projections and interval insertion.}
-Numerical integration checks 13 convolutions in \eqref{eq:A6} and seven initial integrals
-in \eqref{eq:A7}. There are 945 exact completions of the square in \eqref{eq:B2} and 48
-numerical tests of projection charges on Gaussian slices. Sixteen rational interleavings
-exercise safe and unsafe outcomes and the predictable stop on the correction sum. Each
-compensated interval product has mean one. For four interval families the script checks the
-deletion bound on 252 nonempty labeled subsets and the final intersection in 2,880 insertion
-orders. The cost bounds for random insertion and conditional simulation are proved separately
-in \S\ref{sec:C.3}.
-
-\paragraph{Exact moments.}
-Rational calculations check 860 finite differences, 280 transverse Hermite identities, 264
-Taylor coefficients via Lagrange interpolation, 78 positive Schur pivots for monomials on
-balls and 4,099 prefix inequalities. All 192 boundary-compatible labelings of the triangular
-grid of order three satisfy the parity test. Section~\ref{sec:D} gives the
-arbitrary-dimensional fixed point and the uniform error bounds.
-
-\newpage
-\paragraph{Facets.}
-The script checks 3,000 rational signed forms and 686 numerical tail comparisons for
-\eqref{eq:E6}. It solves 42 numerical equations across twelve three-atom perturbations.
-In all twelve the uncorrected binomial weights miss the constant term by more than \(10^{-8}\).
-For 126 linear-slab equations with matrix \eqref{eq:E16}, it multiplies the normalized target
-by \(a^{v_0}\) and divides the resulting response by the same factor. Both interpolation tests
-also evaluate the response on either side of the matching radius. The uniform inverse bounds
-are analytic.
-
-\paragraph{Feasible designs.}
-The script compresses 32 weighted supports in 144 exact elimination steps, preserving total
-weight and the raw second moment. It checks 2,640 numerical spectral comparisons, 715 rational
-layer inequalities and 52 rational radial exponent bounds. The cost of finding feasible
-support is established in \S\ref{sec:F}.
-
-\paragraph{Samples.}
-The two orders of sampling the body and the sites are compared at 142,248 joint atoms for
-16,275 sample lists in a planar finite model. The likelihood ratio and conditional product
-support are checked exactly. The two laws differ for each of the three sample sizes.
-The script also checks 240 rational bounds for remote directions, 4,620 rational
-comparisons for \eqref{eq:G7} and 576
-numerical cost comparisons. The approximation in total variation and the simultaneous bounds
-for departures are analytic.
-
-\paragraph{Normal observations.}
-There are 128 numerical comparisons with the noncentral radial mixture summed through index
-94, 168 sphere-slice density comparisons and 12 numerical integrals for the projection charge.
-Among 480 rational vertex tests, retaining only inequalities that shortened the section misses
-the lexicographic winner 260 times. In 120 tests the winning inequality is constant along the line.
-
-For each of the 256 arrays in \(\{1,2\}^{2\times4}\), the script makes \(l\) reads, choosing
-a row of largest residual norm and completing it after its third read. If \(W(i,j)\) is the
-sum of squares in prefixes of lengths \(i,j\), it checks that the selected pair \((i,j)\)
-satisfies \(i+j\le2l\) and \(2^{W(i,j)}\le\sum_{r+t\le2l}2^{W(r,t)}\), with \(0\le r,t\le4\).
-For \(l=4\) all 25 pairs qualify and 96 rows are completed. For \(l=3\) only 22 pairs qualify
-and 56 rows are completed. This finite test omits the auxiliary initial coordinates.
-The Gaussian exponential moment with cap \(2(l+s)\), the conditional mean bounds and the
-shift calculation in \S\ref{sec:H} are analytic.
-
-\paragraph{Conditional chords.}
-The three-row pivot tests enumerate 5,184 product laws and 41,472 arrays with multiplicity,
-checking empty rows, the closest-point rule and symbolic signs. Of 39,249 row pairs admitting opposite symbolic
-misses, 20,893 intersect in a singleton. Separately, 128 deterministic singletons at the
-pivot give \(b=64\) with independent fair signs. Summing over the binomial counts gives
-probability \(1/2\) of opposite first signs.
-
-For 3,375 three-row distance laws with two equally weighted entries per row, the endpoint
-search starts at \(R=5\) whenever \(\sum_i\Pr(U_i<R)\le1\), including 486 laws at equality.
-The 27,000 first attempts give 25,128 completions and 1,872 retries. Of the completions,
-13,176 return zero. A separate enumeration uses \(R=1\) and nine independent distances,
-each zero with probability \(1/10\) and one otherwise. The probability of restarting at
-eight failures is exactly \(82/10^9\). These examples do not exercise the 512-failure
-cutoff. The neighborhood choice for arbitrary atoms and the tail bound over successive
-restarts are proved in \S\ref{sec:C.3}.
+\paragraph{Observation laws.}
+Finite product trees test the discrepancy calculation, the compensated
+first failure and the interval product. They include deterministic reports
+and interleaved observations. Some examples also omit rare subsequent
+tests. The proof modifies only new rows. Gaussian slice charges are
+evaluated numerically. The two-interval example of \S\ref{sec:C.3} tests
+the distinction between the internal and returned records. Other examples
+test deletion, the closest-point rule, symbolic misses, the mass-one
+threshold and the eight-failure restart. With nine independent distances
+the restart probability is \(82/10^9\). The simulation and its tail
+bound for arbitrary product laws are proved analytically.
 
 \clearpage
+\paragraph{Volume, moments and facets.}
+Numerical radial integrals test the slope and volume gap at illustrative
+parameters chosen to keep the tails representable in floating point.
+Truncated Poisson sums compare the likelihood cost of a
+second region chosen from the first count with charging the union.
+The script checks the algebra of summing layers and the powers of the
+facet parameters. For the adjustments it tests forward differences,
+Hermite tilts, interpolation, monomial matrices, prefix errors and
+parity on a triangular grid. Small discrete perturbations of the
+random maximum illustrate why the coefficients in \eqref{eq:E7}
+must be recomputed. The uniform estimates, existence of an exact zero
+and coupling for adaptive queries are proved in \S\S\ref{sec:D}--\ref{sec:E}.
+
+\paragraph{Designs, samples and normals.}
+Exact elimination preserves total weight and the raw second moment.
+Other examples test the spectral and radial inequalities. In a finite
+planar model the two orders of drawing the sites and the input have
+different laws. The script checks their density ratio and the product
+support after conditioning. It also tests the transverse implication
+\eqref{eq:G7}, the remote tail comparison and both crossovers in
+\eqref{eq:G1}. Numerical checks concern radial mixtures, sphere slices
+and projection charges. Rational examples at vertices show that a
+constraint constant along the line can supply the selected normal.
+An adaptive prefix enumeration checks the sum over possible lengths
+in Lemma~\ref{lem:forced} without its auxiliary initial coordinates.
+The conditioned spherical argument of Theorem~\ref{thm:joint} and
+the shift and score estimates are analytic.
+
+\medskip
 \pdfbookmark[1]{References}{references}
+\small
 \begin{thebibliography}{99}
 
 \bibitem{BF}
@@ -3484,18 +3726,13 @@ L.~Rademacher and S.~Vempala,
 \doi{10.1016/j.aim.2008.06.004}{Dispersion of mass and the complexity
 of randomized geometric algorithms},
 \emph{Advances in Mathematics} \textbf{219} (2008), no.~3, 1037--1069.
+Numbering as in \href{https://arxiv.org/abs/cs/0608054}{arXiv:cs/0608054}.
 
 \bibitem{Vempala}
 S.~S.~Vempala,
 A nearly quadratic lower bound for linear optimization over convex
 bodies in the membership oracle model,
 \href{https://arxiv.org/abs/2609.30215}{arXiv:2609.30215} (2026).
-
-\bibitem{Voigtlaender}
-F.~Voigtlaender,
-\doi{10.1007/s10959-020-01017-w}{A general version of Price's theorem: A tool for
-bounding the expectation of nonlinear functions of Gaussian random vectors},
-\emph{Journal of Theoretical Probability} \textbf{34} (2021), no.~3, 1474--1485.
 
 \end{thebibliography}
 \end{document}

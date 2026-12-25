@@ -1,5 +1,6 @@
 cff-version: "1.2.0"
-message: "Please cite the preprint when using this work."
+message: "If you use or cite this work, please use the metadata below."
+type: article
 title: "Nearly Cubic Membership-Query Lower Bounds for Convex-Body Volume Estimation"
 authors:
   - family-names: "Peng"
@@ -9,9 +10,11 @@ authors:
   - family-names: "Wu"
     given-names: "Peiwei"
     orcid: "https://orcid.org/0009-0008-3096-1669"
-version: "2.0.0"
-date-released: "2026-12-24"
+version: "3.0.0"
+doi: "10.5281/zenodo.25622028"
+date-released: "2026-12-25"
 license: "CC-BY-4.0"
+repository-code: "https://github.com/zxcipo753/nearly-cubic-membership-lower-bound-convex-volume"
 keywords:
   - convex geometry
   - volume estimation
@@ -22,15 +25,3 @@ keywords:
   - affine line sections
   - isotropic position
   - moment matching
-preferred-citation:
-  type: unpublished
-  title: "Nearly Cubic Membership-Query Lower Bounds for Convex-Body Volume Estimation"
-  authors:
-    - family-names: "Peng"
-      given-names: "Qian"
-      orcid: "https://orcid.org/0009-0009-2486-2485"
-    - family-names: "Wu"
-      given-names: "Peiwei"
-      orcid: "https://orcid.org/0009-0008-3096-1669"
-  year: 2026
-  notes: "Preprint."
